@@ -52,7 +52,7 @@ async function blobToBase64(blob) {
 export async function githubUploadApk(keys, appId, version, file, appName) {
   const { ghToken, ghOwner, ghRepo } = keys;
   if (!ghToken || !ghOwner || !ghRepo) throw new Error('github keys missing: open Settings and save the token, owner and repo');
-  if (file.size > 100 * 1024 * 1024) throw new Error('APK is over GitHub's 100MB file limit; upload it to a release manually');
+  if (file.size > 100 * 1024 * 1024) throw new Error('APK is over the GitHub 100MB file limit; upload it to a release manually');
   const base = `https://api.github.com/repos/${ghOwner}/${ghRepo}`;
   const assetName = `${appId}-${version || 'latest'}.apk`;
   const path = 'apks/' + assetName;
