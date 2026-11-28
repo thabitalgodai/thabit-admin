@@ -1,7 +1,7 @@
 /* App entry: auth gate, shell, hash router. */
 import { h, icon, clear } from './core.js';
 import { t, setLang, setTheme, curTheme, lang } from './i18n.js';
-import { fb, signInGoogle, signOut, isAdmin } from './db.js';
+import { fb, signInGoogle, signOut, isAdmin, DEMO } from './db.js';
 import { SITE_URL } from './config.js';
 import { viewApps } from './view-apps.js';
 import { viewAppForm } from './view-appform.js';
@@ -75,7 +75,7 @@ function renderShell(user) {
       langBtn(), themeBtn(),
       h('span', { class: 'user-chip' }, user.photoURL ? h('img', { src: user.photoURL, alt: '' }) : null),
       h('button', { class: 'icon-btn', title: t('signOut'), onclick: () => signOut() }, icon('i-arrow-left')))));
-  clear(app).append(header, h('div', { class: 'layout' }, side, view), sideBg);
+  clear(app).append(header, DEMO ? h('div', { class: 'note warn', style: 'border-radius:0;text-align:center', text: lang() === 'ar' ? 'وضع المعاينة — بيانات تجريبية ولا يتم حفظ أي تعديل' : 'Preview mode — sample data, nothing is saved' }) : null, h('div', { class: 'layout' }, side, view), sideBg);
 
   function route() {
     const hash = location.hash || '#/';
@@ -103,6 +103,7 @@ function rerender() {
 
 /* ---------- boot ---------- */
 (async () => {
+  if (DEMO) { currentUser = { uid: 'demo-uid', photoURL: null, displayName: 'Demo' }; renderShell(currentUser); return; }
   const { m, auth } = await fb();
   try { await m.getRedirectResult(auth); } catch (e) {}
   m.onAuthStateChanged(auth, async (user) => {
