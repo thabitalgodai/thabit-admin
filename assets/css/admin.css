@@ -63,8 +63,9 @@ html[lang=ar] .l-en,html[lang=en] .l-ar{display:none!important}
 .user-chip img{width:1.9rem;height:1.9rem;border-radius:50%;border:1px solid var(--border-strong)}
 
 /* ===== layout ===== */
-.layout{display:flex;flex:1;min-height:0}
-.side{width:15.5rem;flex:none;border-inline-end:1px solid var(--border);background:var(--surface);padding:var(--s4) var(--s3);position:sticky;top:3.9rem;height:calc(100vh - 3.9rem);overflow:auto}
+.layout{display:flex;flex:1;min-height:0;max-width:1600px;width:100%;margin-inline:auto}
+@supports(height:100dvh){}
+.side{width:15.5rem;flex:none;border-inline-end:1px solid var(--border);background:var(--surface);padding:var(--s4) var(--s3);position:sticky;top:3.9rem;height:calc(100vh - 3.9rem);height:calc(100dvh - 3.9rem);overflow:auto}
 .side a{display:flex;align-items:center;gap:.65rem;padding:.62rem .8rem;border-radius:12px;color:var(--text-2);font-weight:500;font-size:.95rem}
 .side a:hover{background:var(--surface-2);color:var(--text);text-decoration:none}
 .side a.on{background:var(--grad-soft);color:var(--accent-text);font-weight:600}
@@ -105,7 +106,8 @@ select.input{appearance:none}
 .check{display:flex;align-items:center;gap:.55rem;font-weight:500}
 .check input{width:1.15rem;height:1.15rem;accent-color:var(--accent)}
 .form-row{display:grid;gap:var(--s4)}
-@media(min-width:44rem){.form-row.c2{grid-template-columns:1fr 1fr}.form-row.c3{grid-template-columns:1fr 1fr 1fr}}
+@media(min-width:36rem){.form-row.c2{grid-template-columns:1fr 1fr}.form-row.c3{grid-template-columns:1fr 1fr}}
+@media(min-width:62rem){.form-row.c3{grid-template-columns:1fr 1fr 1fr}}
 legend,.legend{font-weight:700;margin-bottom:var(--s3);display:flex;align-items:center;gap:.5rem}
 .file-drop{border:1.5px dashed var(--border-strong);border-radius:var(--r);padding:var(--s5);text-align:center;color:var(--text-2);cursor:pointer;transition:border-color .2s,background-color .2s}
 .file-drop:hover{border-color:var(--accent);background:var(--grad-soft)}
@@ -179,3 +181,33 @@ textarea.json-ed{font-family:var(--font-mono);font-size:.85rem;direction:ltr;tex
 }
 .spin{width:1.1rem;height:1.1rem;border:2px solid var(--border-strong);border-top-color:var(--accent);border-radius:50%;animation:rot .7s linear infinite;display:inline-block;vertical-align:-.2em}
 @keyframes rot{to{transform:rotate(360deg)}}
+
+/* ===== small phones ===== */
+@media(max-width:36rem){
+  body{font-size:.95rem}
+  .brand-name{display:none}
+  .brand-tag{font-size:.66rem;padding:.08rem .45rem}
+  .user-chip{display:none}
+  .top-in{gap:.45rem;padding:.5rem .8rem}
+  .main{padding:1rem .8rem 2rem}
+  .card{padding:1rem}
+  .auth-card{padding:2rem 1.2rem}
+  .tbl{font-size:.85rem}
+  .tbl th,.tbl td{padding:.5rem .45rem}
+  .file-drop{padding:1.2rem .8rem}
+  .icon-btn,.pill-btn{height:2.2rem;min-width:2.2rem;padding:0 .55rem;font-size:.8rem}
+  .btn{padding:.6rem 1.05rem;min-height:2.5rem;font-size:.9rem}
+  .thumb{width:3.4rem;height:3.4rem}
+  .view-title{font-size:1.3rem}
+  .stat b{font-size:1.4rem}
+  textarea.json-ed{min-height:16rem;font-size:.8rem}
+}
+/* ===== tablets: narrower sidebar ===== */
+@media(min-width:36rem) and (max-width:56rem){
+  .main{padding:1.2rem 1rem 2.5rem}
+}
+/* ===== very large screens ===== */
+@media(min-width:100rem){
+  body{font-size:1.1rem}
+  .side{width:17rem}
+}
