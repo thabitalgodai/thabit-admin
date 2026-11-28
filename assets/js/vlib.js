@@ -1,6 +1,6 @@
 /* Small shared view helpers. */
-import { h, icon, clear, today } from './core.js?v=20261129f';
-import { t, lang } from './i18n.js?v=20261129f';
+import { h, icon, clear, today } from './core.js?v=20261130a';
+import { t, lang } from './i18n.js?v=20261130a';
 
 export function field(label, input, hint) {
   return h('div', { class: 'field' }, h('label', { text: label }), input, hint ? h('div', { class: 'hint', text: hint }) : null);

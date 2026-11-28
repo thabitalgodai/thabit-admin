@@ -1,10 +1,10 @@
 /* Dashboard, reviews, content, admins, settings views. */
-import { h, icon, clear } from './core.js?v=20261129f';
-import { t } from './i18n.js?v=20261129f';
-import { field, input, textarea, select, notice, stars, biName } from './vlib.js?v=20261129f';
-import { dbGet, dbSet, dbUpdate, dbRemove } from './db.js?v=20261129f';
-import { getKeys, setKeys, SEED_URL, SITE_URL } from './config.js?v=20261129f';
-import { ghTest } from './uploads.js?v=20261129f';
+import { h, icon, clear } from './core.js?v=20261130a';
+import { t } from './i18n.js?v=20261130a';
+import { field, input, textarea, select, notice, stars, biName } from './vlib.js?v=20261130a';
+import { dbGet, dbSet, dbUpdate, dbRemove } from './db.js?v=20261130a';
+import { getKeys, setKeys, SEED_URL, SITE_URL } from './config.js?v=20261130a';
+import { ghTest } from './uploads.js?v=20261130a';
 
 export async function viewDash(view, go) {
   clear(view);

@@ -175,7 +175,7 @@ textarea.json-ed{font-family:var(--font-mono);font-size:.85rem;direction:ltr;tex
 @media(max-width:56rem){
   .side{position:fixed;inset-block:0;inset-inline-start:0;z-index:120;top:0;height:100vh;transform:translateX(105%);transition:transform .28s var(--ease);box-shadow:var(--shadow-2)}
   html[dir=ltr] .side{transform:translateX(-105%)}
-  .side.open{transform:none}
+  .side.open{transform:none !important}
   .menu-btn{display:inline-flex}
   .side-bg{position:fixed;inset:0;z-index:110;background:rgba(3,6,20,.55);backdrop-filter:blur(3px)}
 }
