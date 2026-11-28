@@ -1,8 +1,8 @@
 /* Apps list view. */
-import { h, icon, clear } from './core.js?v=20261129a';
-import { t } from './i18n.js?v=20261129a';
-import { biName } from './vlib.js?v=20261129a';
-import { dbGet, dbRemove } from './db.js?v=20261129a';
+import { h, icon, clear } from './core.js?v=20261129b';
+import { t } from './i18n.js?v=20261129b';
+import { biName } from './vlib.js?v=20261129b';
+import { dbGet, dbRemove } from './db.js?v=20261129b';
 
 export async function viewApps(view, go) {
   clear(view);
@@ -24,14 +24,14 @@ export async function viewApps(view, go) {
   const tbl = h('table', { class: 'tbl' },
     h('thead', null, h('tr', null,
       h('th', { text: t('appNameF') }), h('th', { text: t('version') }),
-      h('th', { text: t('status') }), h('th', { text: t('updatedAt') }), h('th', { text: t('actions') }))),
+      h('th', { text: t('status') }), h('th', { class: 'col-m', text: t('updatedAt') }), h('th', { text: t('actions') }))),
     h('tbody', null, rows.map(({ id, a, pub }) => h('tr', null,
       h('td', null, h('div', { class: 'app-cell' },
         a.iconUrl ? h('img', { src: a.iconUrl, alt: '' }) : h('span', { class: 'ic-ph' }, icon(a.iconKey || 'i-smartphone')),
         h('div', null, h('div', { text: biName(a.name) }), h('div', { class: 'muted mono', text: id })))),
       h('td', { class: 'mono', text: a.version || '—' }),
       h('td', null, h('span', { class: 'badge ' + (pub ? 'ok' : 'mut'), text: pub ? t('published') : t('draft') })),
-      h('td', { class: 'mono', text: a.updatedAt || '—' }),
+      h('td', { class: 'mono col-m', text: a.updatedAt || '—' }),
       h('td', null, h('div', { class: 'row-actions' },
         h('button', { class: 'btn btn-ghost btn-sm', onclick: () => go('#/apps/' + id + '/edit') }, icon('i-wrench'), t('edit')),
         h('button', {

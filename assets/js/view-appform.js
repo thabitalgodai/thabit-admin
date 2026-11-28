@@ -1,11 +1,11 @@
 /* Add / edit app form: APK parsing, ImgBB images, GitHub Releases APK, then DB save. */
-import { h, icon, clear, today, slug } from './core.js?v=20261129a';
-import { t } from './i18n.js?v=20261129a';
-import { field, input, textarea, select, notice, stepList, biName } from './vlib.js?v=20261129a';
-import { dbGet, dbSet, dbRemove } from './db.js?v=20261129a';
-import { getKeys } from './config.js?v=20261129a';
-import { inspectApk } from './apk.js?v=20261129a';
-import { imgbbUpload, githubUploadApk } from './uploads.js?v=20261129a';
+import { h, icon, clear, today, slug } from './core.js?v=20261129b';
+import { t } from './i18n.js?v=20261129b';
+import { field, input, textarea, select, notice, stepList, biName } from './vlib.js?v=20261129b';
+import { dbGet, dbSet, dbRemove } from './db.js?v=20261129b';
+import { getKeys } from './config.js?v=20261129b';
+import { inspectApk } from './apk.js?v=20261129b';
+import { imgbbUpload, githubUploadApk } from './uploads.js?v=20261129b';
 
 export async function viewAppForm(view, go, appId) {
   clear(view);

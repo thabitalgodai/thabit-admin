@@ -1,5 +1,5 @@
 /* Firebase layer: auth + realtime database helpers. SDK is the same local bundle the site uses. */
-import { firebaseConfig, APP_CHECK_SITE_KEY } from './config.js?v=20261129a';
+import { firebaseConfig, APP_CHECK_SITE_KEY } from './config.js?v=20261129b';
 
 export const DEMO = new URLSearchParams(location.search).has('demo');
 const MOCK = {
@@ -34,7 +34,20 @@ export function denorm(v) {
   return v;
 }
 export async function dbGet(path) {
-  if (DEMO) return MOCK[path] !== undefined ? JSON.parse(JSON.stringify(MOCK[path])) : null;
+  if (DEMO) {
+    if (MOCK[path] !== undefined) return JSON.parse(JSON.stringify(MOCK[path]));
+    const parts = path.split('/');
+    while (parts.length > 1) {
+      parts.pop();
+      const v = MOCK[parts.join('/')];
+      if (v !== undefined) {
+        let cur = v;
+        for (let i = parts.length; i < path.split('/').length; i++) { cur = cur ? cur[path.split('/')[i]] : undefined; }
+        return cur !== undefined ? JSON.parse(JSON.stringify(cur)) : null;
+      }
+    }
+    return null;
+  }
   const { m, db } = await fb();
   const snap = await m.get(m.ref(db, path));
   return snap.exists() ? denorm(snap.val()) : null;

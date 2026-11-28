@@ -193,6 +193,8 @@ textarea.json-ed{font-family:var(--font-mono);font-size:.85rem;direction:ltr;tex
   .card{padding:1rem}
   .auth-card{padding:2rem 1.2rem}
   .tbl{font-size:.85rem}
+  .tbl .col-m{display:none}
+  .badge{white-space:nowrap}
   .tbl th,.tbl td{padding:.5rem .45rem}
   .file-drop{padding:1.2rem .8rem}
   .icon-btn,.pill-btn{height:2.2rem;min-width:2.2rem;padding:0 .55rem;font-size:.8rem}
