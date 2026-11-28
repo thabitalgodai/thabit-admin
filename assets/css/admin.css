@@ -192,12 +192,17 @@ textarea.json-ed{font-family:var(--font-mono);font-size:.85rem;direction:ltr;tex
   .main{padding:1rem .8rem 2rem}
   .card{padding:1rem}
   .auth-card{padding:2rem 1.2rem}
-  .tbl{font-size:.85rem}
+  .tbl{font-size:.9rem}
+  .tbl,.tbl tbody,.tbl tr,.tbl td{display:block;width:100%}
+  .tbl thead{display:none}
   .tbl .col-m{display:none}
   .badge{white-space:nowrap}
-  .app-cell .muted{display:none}
-  .tbl .row-actions .btn-sm{font-size:0;gap:0;padding:0 .55rem}
-  .tbl .row-actions .btn-sm .icon{font-size:1rem}
+  .tbl tr{padding:.85rem 0;border-bottom:1px solid var(--border)}
+  .tbl tr:last-child{border-bottom:none}
+  .tbl td{border-bottom:none;padding:.2rem 0}
+  .tbl td:nth-child(2),.tbl td:nth-child(3){display:inline-flex;width:auto;align-items:center;gap:.35rem;margin-inline-end:1rem;vertical-align:middle}
+  .tbl .row-actions{margin-top:.55rem}
+  .tbl .row-actions .btn-sm{flex:1}
   .tbl th,.tbl td{padding:.5rem .45rem}
   .file-drop{padding:1.2rem .8rem}
   .icon-btn,.pill-btn{height:2.2rem;min-width:2.2rem;padding:0 .55rem;font-size:.8rem}
