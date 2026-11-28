@@ -1,5 +1,5 @@
 /* Firebase layer: auth + realtime database helpers. SDK is the same local bundle the site uses. */
-import { firebaseConfig, APP_CHECK_SITE_KEY } from './config.js';
+import { firebaseConfig, APP_CHECK_SITE_KEY } from './config.js?v=20261129a';
 
 export const DEMO = new URLSearchParams(location.search).has('demo');
 const MOCK = {

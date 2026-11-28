@@ -1,12 +1,12 @@
 /* App entry: auth gate, shell, hash router. */
-import { h, icon, clear } from './core.js';
-import { t, setLang, setTheme, curTheme, lang } from './i18n.js';
-import { fb, signInGoogle, signOut, isAdmin, DEMO } from './db.js';
-import { SITE_URL } from './config.js';
-import { viewApps } from './view-apps.js';
-import { viewAppForm } from './view-appform.js';
-import { viewDash, viewReviews, viewContent } from './views-main.js';
-import { viewAdmins, viewSettings } from './views-sys.js';
+import { h, icon, clear } from './core.js?v=20261129a';
+import { t, setLang, setTheme, curTheme, lang } from './i18n.js?v=20261129a';
+import { fb, signInGoogle, signOut, isAdmin, DEMO } from './db.js?v=20261129a';
+import { SITE_URL } from './config.js?v=20261129a';
+import { viewApps } from './view-apps.js?v=20261129a';
+import { viewAppForm } from './view-appform.js?v=20261129a';
+import { viewDash, viewReviews, viewContent } from './views-main.js?v=20261129a';
+import { viewAdmins, viewSettings } from './views-sys.js?v=20261129a';
 
 const app = document.getElementById('app');
 let currentUser = null;
