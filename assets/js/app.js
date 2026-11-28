@@ -1,0 +1,114 @@
+/* App entry: auth gate, shell, hash router. */
+import { h, icon, clear } from './core.js';
+import { t, setLang, setTheme, curTheme, lang } from './i18n.js';
+import { fb, signInGoogle, signOut, isAdmin } from './db.js';
+import { SITE_URL } from './config.js';
+import { viewApps } from './view-apps.js';
+import { viewAppForm } from './view-appform.js';
+import { viewDash, viewReviews, viewContent } from './views-main.js';
+import { viewAdmins, viewSettings } from './views-sys.js';
+
+const app = document.getElementById('app');
+let currentUser = null;
+
+function go(hash) { location.hash = hash; }
+
+/* ---------- login / denied screens ---------- */
+function renderLogin() {
+  clear(app).append(
+    h('div', { class: 'auth-wrap' },
+      h('div', { class: 'card auth-card' },
+        h('div', { class: 'auth-logo' }, icon('i-shield-check')),
+        h('h1', { text: 'THABIT · ' + t('appName') }),
+        h('p', { text: t('loginHint') }),
+        h('button', { class: 'btn btn-primary', style: 'width:100%', onclick: async (e) => {
+          e.target.disabled = true;
+          try { await signInGoogle(); } catch (err) { e.target.disabled = false; }
+        } }, icon('i-user'), t('loginGoogle')),
+        h('div', { style: 'margin-top:1rem;display:flex;justify-content:center;gap:.5rem' }, langBtn(), themeBtn()))));
+}
+function renderDenied(user) {
+  clear(app).append(
+    h('div', { class: 'auth-wrap' },
+      h('div', { class: 'card auth-card' },
+        h('div', { class: 'auth-logo', style: 'background:var(--err-bg);color:var(--err)' }, icon('i-x')),
+        h('h1', { text: t('deniedTitle') }),
+        h('p', { text: t('deniedHint') }),
+        h('div', { class: 'row-actions', style: 'justify-content:center' },
+          h('code', { class: 'mono', text: user.uid }),
+          h('button', { class: 'btn btn-ghost btn-sm', onclick: (e) => { navigator.clipboard.writeText(user.uid); e.target.textContent = t('copied'); } }, icon('i-copy'), t('copy'))),
+        h('div', { style: 'margin-top:1.2rem' },
+          h('button', { class: 'btn btn-ghost', onclick: () => signOut() }, t('signOut'))))));
+}
+function langBtn() {
+  return h('button', { class: 'pill-btn', onclick: () => { setLang(lang() === 'ar' ? 'en' : 'ar'); rerender(); } }, icon('i-languages'), t('langBtn'));
+}
+function themeBtn() {
+  return h('button', { class: 'icon-btn', title: curTheme(), onclick: () => { setTheme(curTheme() === 'dark' ? 'light' : 'dark'); rerender(); } }, icon(curTheme() === 'dark' ? 'i-sun' : 'i-moon'));
+}
+
+/* ---------- shell ---------- */
+const NAV = [
+  ['grpMain'], ['#/', 'i-layers', 'navDash'], ['#/apps', 'i-smartphone', 'navApps'], ['#/reviews', 'i-sparkles', 'navReviews'],
+  ['grpContent'], ['#/content/site_settings', 'i-file-text', 'navContent'],
+  ['grpSystem'], ['#/admins', 'i-shield-check', 'navAdmins'], ['#/settings', 'i-wrench', 'navSettings'],
+];
+function renderShell(user) {
+  const view = h('div', { class: 'main' });
+  const sideBg = h('div', { class: 'side-bg', style: 'display:none' });
+  const side = h('nav', { class: 'side' });
+  function closeSide() { side.classList.remove('open'); sideBg.style.display = 'none'; }
+  sideBg.addEventListener('click', closeSide);
+  for (const item of NAV) {
+    if (item.length === 1) { side.append(h('div', { class: 'grp', text: t(item[0]) })); continue; }
+    const [hash, ic, key] = item;
+    side.append(h('a', { href: hash, 'data-hash': hash, onclick: closeSide }, icon(ic), t(key)));
+  }
+  const header = h('header', { class: 'top' }, h('div', { class: 'top-in' },
+    h('button', { class: 'icon-btn menu-btn', onclick: () => { side.classList.add('open'); sideBg.style.display = 'block'; } }, icon('i-menu')),
+    h('a', { class: 'brand', href: '#/' },
+      h('img', { class: 'brand-mark', src: 'assets/icons/favicon.svg', alt: '' }),
+      h('span', { class: 'brand-name', text: 'THABIT' }),
+      h('span', { class: 'brand-tag', text: t('appName') })),
+    h('div', { class: 'top-actions' },
+      h('a', { class: 'icon-btn', href: SITE_URL, target: '_blank', rel: 'noopener', title: t('viewSite') }, icon('i-external-link')),
+      langBtn(), themeBtn(),
+      h('span', { class: 'user-chip' }, user.photoURL ? h('img', { src: user.photoURL, alt: '' }) : null),
+      h('button', { class: 'icon-btn', title: t('signOut'), onclick: () => signOut() }, icon('i-arrow-left')))));
+  clear(app).append(header, h('div', { class: 'layout' }, side, view), sideBg);
+
+  function route() {
+    const hash = location.hash || '#/';
+    for (const a of side.querySelectorAll('a[data-hash]')) {
+      const dh = a.getAttribute('data-hash');
+      a.classList.toggle('on', dh === '#/' ? (hash === '#/' || hash === '') : hash.startsWith(dh));
+    }
+    const parts = hash.replace(/^#\//, '').split('/');
+    if (parts[0] === 'apps' && parts[1] === 'new') viewAppForm(view, go, null);
+    else if (parts[0] === 'apps' && parts[1]) viewAppForm(view, go, parts[1]);
+    else if (parts[0] === 'apps') viewApps(view, go);
+    else if (parts[0] === 'reviews') viewReviews(view, go);
+    else if (parts[0] === 'content') viewContent(view, go, parts[1]);
+    else if (parts[0] === 'admins') viewAdmins(view, go, user);
+    else if (parts[0] === 'settings') viewSettings(view, go);
+    else viewDash(view, go);
+  }
+  window.onhashchange = route;
+  route();
+}
+function rerender() {
+  if (!currentUser) renderLogin();
+  else renderShell(currentUser);
+}
+
+/* ---------- boot ---------- */
+(async () => {
+  const { m, auth } = await fb();
+  try { await m.getRedirectResult(auth); } catch (e) {}
+  m.onAuthStateChanged(auth, async (user) => {
+    if (!user) { currentUser = null; renderLogin(); return; }
+    const ok = await isAdmin(user.uid);
+    if (ok) { currentUser = user; renderShell(user); }
+    else renderDenied(user);
+  });
+})();
