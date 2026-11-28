@@ -65,7 +65,7 @@ html[lang=ar] .l-en,html[lang=en] .l-ar{display:none!important}
 /* ===== layout ===== */
 .layout{display:flex;flex:1;min-height:0;max-width:1600px;width:100%;margin-inline:auto}
 @supports(height:100dvh){}
-.side{width:15.5rem;flex:none;border-inline-end:1px solid var(--border);background:var(--surface);padding:var(--s4) var(--s3);position:sticky;top:3.9rem;height:calc(100vh - 3.9rem);height:calc(100dvh - 3.9rem);overflow:auto}
+.side{display:flex;flex-direction:column;width:15.5rem;flex:none;border-inline-end:1px solid var(--border);background:var(--surface);padding:var(--s4) var(--s3);position:sticky;top:3.9rem;height:calc(100vh - 3.9rem);height:calc(100dvh - 3.9rem);overflow:auto}
 .side a{display:flex;align-items:center;gap:.65rem;padding:.62rem .8rem;border-radius:12px;color:var(--text-2);font-weight:500;font-size:.95rem}
 .side a:hover{background:var(--surface-2);color:var(--text);text-decoration:none}
 .side a.on{background:var(--grad-soft);color:var(--accent-text);font-weight:600}

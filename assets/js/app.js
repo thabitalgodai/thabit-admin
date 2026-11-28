@@ -47,6 +47,16 @@ function themeBtn() {
   return h('button', { class: 'icon-btn', title: curTheme(), onclick: () => { setTheme(curTheme() === 'dark' ? 'light' : 'dark'); rerender(); } }, icon(curTheme() === 'dark' ? 'i-sun' : 'i-moon'));
 }
 
+/* PWA install prompt */
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault(); installEvt = e;
+  const b = document.getElementById('installBtn'); if (b) b.style.display = '';
+});
+window.addEventListener('appinstalled', () => {
+  installEvt = null; const b = document.getElementById('installBtn'); if (b) b.style.display = 'none';
+});
+
 /* ---------- shell ---------- */
 const NAV = [
   ['grpMain'], ['#/', 'i-layers', 'navDash'], ['#/apps', 'i-smartphone', 'navApps'], ['#/reviews', 'i-sparkles', 'navReviews'],
@@ -64,6 +74,18 @@ function renderShell(user) {
     const [hash, ic, key] = item;
     side.append(h('a', { href: hash, 'data-hash': hash, onclick: closeSide }, icon(ic), t(key)));
   }
+  side.append(h('div', { style: 'flex:1' }));
+  const iBtn = h('button', {
+    class: 'btn btn-ghost btn-sm', id: 'installBtn', style: 'display:none;margin:.8rem;justify-content:center',
+    onclick: async () => {
+      if (!installEvt) return;
+      installEvt.prompt();
+      try { await installEvt.userChoice; } catch (e) {}
+      installEvt = null; iBtn.style.display = 'none';
+    },
+  }, icon('i-download'), t('installApp'));
+  if (installEvt) iBtn.style.display = '';
+  side.append(iBtn);
   const header = h('header', { class: 'top' }, h('div', { class: 'top-in' },
     h('button', { class: 'icon-btn menu-btn', onclick: () => { side.classList.add('open'); sideBg.style.display = 'block'; } }, icon('i-menu')),
     h('a', { class: 'brand', href: '#/' },
