@@ -1,11 +1,11 @@
 /* Add / edit app form: APK parsing, ImgBB images, GitHub Releases APK, then DB save. */
-import { h, icon, clear, today, slug } from './core.js?v=20261130a';
-import { t } from './i18n.js?v=20261130a';
-import { field, input, textarea, select, notice, stepList, biName } from './vlib.js?v=20261130a';
-import { dbGet, dbSet, dbRemove } from './db.js?v=20261130a';
-import { getKeys } from './config.js?v=20261130a';
-import { inspectApk } from './apk.js?v=20261130a';
-import { imgbbUpload, githubUploadApk } from './uploads.js?v=20261130a';
+import { h, icon, clear, today, slug } from './core.js?v=20261130b';
+import { t } from './i18n.js?v=20261130b';
+import { field, input, textarea, select, notice, stepList, biName } from './vlib.js?v=20261130b';
+import { dbGet, dbSet, dbRemove } from './db.js?v=20261130b';
+import { getKeys } from './config.js?v=20261130b';
+import { inspectApk } from './apk.js?v=20261130b';
+import { imgbbUpload, githubUploadApk } from './uploads.js?v=20261130b';
 
 export async function viewAppForm(view, go, appId) {
   clear(view);
@@ -84,7 +84,14 @@ export async function viewAppForm(view, go, appId) {
   const devAr = input({ value: biName0(A.developer, 'ar') || 'ثابت الذعمري' });
   const devEn = input({ value: biName0(A.developer, 'en') || 'Thabit Alzamari', dir: 'ltr' });
   const cats = (await dbGet('app_categories')) || {};
-  const catSel = select({}, Object.keys(cats).map((k) => ({ v: k, l: biName(cats[k]) || k, sel: A.categoryId === k })));
+  const catIn = input({ list: 'cat-datalist', value: (A.categoryId && cats[A.categoryId]) ? (biName(cats[A.categoryId]) || A.categoryId) : (A.categoryId || ''), placeholder: t('fCatPh') });
+  const catDl = h('datalist', { id: 'cat-datalist' }, Object.keys(cats).map((k) => h('option', { value: biName(cats[k]) || k })));
+  function resolveCategory(typed) {
+    const hit = Object.keys(cats).find((k) => k === typed || biName(cats[k]) === typed || (cats[k] && (cats[k].ar === typed || cats[k].en === typed)));
+    if (hit) return { id: hit, make: null };
+    const sid = slug(typed) || ('cat-' + Date.now().toString(36));
+    return { id: sid, make: { ar: typed, en: typed } };
+  }
   const stageSel = select({}, [
     { v: 'completed', l: t('stCompleted'), sel: A.stage === 'completed' },
     { v: 'in-progress', l: t('stProgress'), sel: !A.stage || A.stage === 'in-progress' },
@@ -116,7 +123,8 @@ export async function viewAppForm(view, go, appId) {
   saveBtn.addEventListener('click', async () => {
     clear(msg);
     const id = slug(idIn.value);
-    if (!id || !nameAr.value.trim() || !nameEn.value.trim() || !catSel.value) {
+    const catTyped = catIn.value.trim();
+    if (!id || !nameAr.value.trim() || !nameEn.value.trim() || !catTyped) {
       msg.append(notice('err', t('reqFail'))); return;
     }
     const needImg = state.iconFile || state.iconBlob || state.shots.length;
@@ -153,7 +161,7 @@ export async function viewAppForm(view, go, appId) {
         name: { ar: nameAr.value.trim(), en: nameEn.value.trim() },
         short: { ar: shortAr.value.trim(), en: shortEn.value.trim() },
         description: { ar: descAr.value.trim(), en: descEn.value.trim() },
-        categoryId: catSel.value, stage: stageSel.value,
+        categoryId: resolveCategory(catTyped).id, stage: stageSel.value,
         status: 'published', featured: featChk.checked, order: +orderIn.value || 99,
         developer: { ar: devAr.value.trim(), en: devEn.value.trim() },
         features: { ar: lines(featAr.value), en: lines(featEn.value) },
@@ -168,6 +176,8 @@ export async function viewAppForm(view, go, appId) {
       if (iconUrl) obj.iconUrl = iconUrl; else if (A.iconKey) obj.iconKey = A.iconKey;
       if (shotsUrls.length) obj.screenshots = shotsUrls;
       if (apkUrl) obj.apkUrl = apkUrl;
+      const catRes = resolveCategory(catTyped);
+      if (catRes.make) await dbSet('app_categories/' + catRes.id, catRes.make);
       if (statusSel.value === 'published') {
         await dbSet('apps/' + id, obj);
         if (appId) await dbRemove('drafts/apps/' + id);
@@ -197,7 +207,7 @@ export async function viewAppForm(view, go, appId) {
       field(t('fId'), idIn, t('fIdHint')),
       h('div', { class: 'form-row c2' }, field(t('fNameAr'), nameAr), field(t('fNameEn'), nameEn)),
       h('div', { class: 'form-row c2' }, field(t('fDevAr'), devAr), field(t('fDevEn'), devEn)),
-      h('div', { class: 'form-row c3' }, field(t('fCat'), catSel), field(t('fStage'), stageSel), field(t('fOrder'), orderIn)),
+      h('div', { class: 'form-row c3' }, field(t('fCat'), h('div', null, catIn, catDl), t('fCatHint')), field(t('fStage'), stageSel), field(t('fOrder'), orderIn)),
       h('label', { class: 'check' }, featChk, t('fFeatured')),
       h('div', { class: 'divider' }),
       h('div', { class: 'form-row c2' }, field(t('fShortAr'), shortAr), field(t('fShortEn'), shortEn)),
