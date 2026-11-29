@@ -111,6 +111,7 @@ select.input{appearance:none}
 @media(min-width:62rem){.form-row.c3{grid-template-columns:1fr 1fr 1fr}}
 legend,.legend{font-weight:700;margin-bottom:var(--s3);display:flex;align-items:center;gap:.5rem}
 .file-drop{border:1.5px dashed var(--border-strong);border-radius:var(--r);padding:var(--s5);text-align:center;color:var(--text-2);cursor:pointer;transition:border-color .2s,background-color .2s}
+.file-drop.err{border-color:var(--danger,#ef4444);background:rgba(239,68,68,.08)}
 .file-drop:hover{border-color:var(--accent);background:var(--grad-soft)}
 .chips{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.5rem}
 .chip{display:inline-flex;align-items:center;gap:.4rem;background:var(--surface-2);border:1px solid var(--border);border-radius:999px;padding:.22rem .7rem;font-size:.82rem}

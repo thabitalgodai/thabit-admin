@@ -1,12 +1,12 @@
 /* App entry: auth gate, shell, hash router. */
-import { h, icon, clear } from './core.js?v=20261130d';
-import { t, setLang, setTheme, curTheme, lang } from './i18n.js?v=20261130d';
-import { fb, signInGoogle, signOut, isAdmin, DEMO } from './db.js?v=20261130d';
-import { SITE_URL } from './config.js?v=20261130d';
-import { viewApps } from './view-apps.js?v=20261130d';
-import { viewAppForm } from './view-appform.js?v=20261130d';
-import { viewDash, viewReviews, viewContent } from './views-main.js?v=20261130d';
-import { viewAdmins, viewSettings } from './views-sys.js?v=20261130d';
+import { h, icon, clear } from './core.js?v=20261130e';
+import { t, setLang, setTheme, curTheme, lang } from './i18n.js?v=20261130e';
+import { fb, signInGoogle, signOut, isAdmin, DEMO } from './db.js?v=20261130e';
+import { SITE_URL } from './config.js?v=20261130e';
+import { viewApps } from './view-apps.js?v=20261130e';
+import { viewAppForm } from './view-appform.js?v=20261130e';
+import { viewDash, viewReviews, viewContent } from './views-main.js?v=20261130e';
+import { viewAdmins, viewSettings } from './views-sys.js?v=20261130e';
 
 const app = document.getElementById('app');
 let currentUser = null;

@@ -1,11 +1,11 @@
 /* Add / edit app form: APK parsing, ImgBB images, GitHub Releases APK, then DB save. */
-import { h, icon, clear, today, slug } from './core.js?v=20261130d';
-import { t } from './i18n.js?v=20261130d';
-import { field, input, textarea, select, notice, stepList, biName } from './vlib.js?v=20261130d';
-import { dbGet, dbSet, dbRemove } from './db.js?v=20261130d';
-import { getKeys } from './config.js?v=20261130d';
-import { inspectApk } from './apk.js?v=20261130d';
-import { imgbbUpload, githubUploadApk } from './uploads.js?v=20261130d';
+import { h, icon, clear, today, slug } from './core.js?v=20261130e';
+import { t } from './i18n.js?v=20261130e';
+import { field, input, textarea, select, notice, stepList, biName } from './vlib.js?v=20261130e';
+import { dbGet, dbSet, dbRemove } from './db.js?v=20261130e';
+import { getKeys } from './config.js?v=20261130e';
+import { inspectApk } from './apk.js?v=20261130e';
+import { imgbbUpload, githubUploadApk } from './uploads.js?v=20261130e';
 
 export async function viewAppForm(view, go, appId) {
   clear(view);
@@ -49,6 +49,7 @@ export async function viewAppForm(view, go, appId) {
 
   /* ---- APK direct link (skip upload when pasted) ---- */
   const apkLinkIn = input({ dir: 'ltr', class: 'input mono', value: A.apkUrl || '', placeholder: 'https://…/app.apk' });
+  const apkUrlLbl = h('span', { text: t('fApkUrl') });
 
   /* ---- icon picker ---- */
   const iconPrev = h('div', { class: 'thumb-row' });
@@ -136,6 +137,7 @@ export async function viewAppForm(view, go, appId) {
     state.mode = m;
     segGh.classList.toggle('on', m === 'gh');
     segDirect.classList.toggle('on', m === 'direct');
+    apkUrlLbl.textContent = m === 'direct' ? t('fApkUrlReq') : t('fApkUrl');
   }
   const seg = h('div', { class: 'seg' }, segGh, segDirect);
   setMode('gh');
@@ -145,14 +147,17 @@ export async function viewAppForm(view, go, appId) {
     clear(msg);
     const id = slug(idIn.value);
     const catTyped = catIn.value.trim();
-    for (const el of [nameAr, nameEn, idIn, catIn, apkLinkIn]) el.classList.remove('err');
+    for (const el of [nameAr, nameEn, idIn, catIn, apkLinkIn, apkDrop]) el.classList.remove('err');
     const missing = [];
     if (!id) { missing.push(t('fId')); idIn.classList.add('err'); }
     if (!nameAr.value.trim()) { missing.push(t('fNameAr')); nameAr.classList.add('err'); }
     if (!nameEn.value.trim()) { missing.push(t('fNameEn')); nameEn.classList.add('err'); }
     if (!catTyped) { missing.push(t('fCat')); catIn.classList.add('err'); }
     const willUpload = !!state.apkFile && state.mode === 'gh';
-    if (!willUpload && !apkLinkIn.value.trim() && !A.apkUrl) { missing.push(t('fApkUrl')); apkLinkIn.classList.add('err'); }
+    if (!willUpload && !apkLinkIn.value.trim() && !A.apkUrl) {
+      if (state.mode === 'gh') { missing.push(t('fApkPickReq')); apkDrop.classList.add('err'); }
+      else { missing.push(t('fApkUrlReq')); apkLinkIn.classList.add('err'); }
+    }
     if (missing.length) {
       msg.append(notice('err', t('reqMissing') + ' ' + missing.join(' / '))); return;
     }
@@ -233,7 +238,7 @@ export async function viewAppForm(view, go, appId) {
       h('div', { class: 'legend' }, icon('i-download'), t('fApk')),
       field(t('fApk'), h('div', null, apkDrop, apkInput), t('fApkHint')),
       apkChips, apkNote,
-      field(t('fApkUrl'), apkLinkIn, t('fApkUrlHint'))),
+      h('div', { class: 'field' }, h('label', null, apkUrlLbl), apkLinkIn, h('div', { class: 'hint', text: t('fApkUrlHint') }))),
     h('div', { class: 'card' },
       h('div', { class: 'legend' }, icon('i-file-text'), t('fBasics')),
       field(t('fId'), idIn, t('fIdHint')),
