@@ -209,7 +209,7 @@ textarea.json-ed{font-family:var(--font-mono);font-size:.85rem;direction:ltr;tex
 [data-theme=dark] .card{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 [data-theme=dark] .app-root::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(38% 30% at 12% 0%,rgba(59,123,255,.22),transparent 65%),radial-gradient(34% 28% at 95% 78%,rgba(139,92,246,.16),transparent 65%)}
 .app-root>*{position:relative;z-index:1}
-[data-theme=dark] .side{background:rgba(10,14,36,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+[data-theme=dark] .side{background:rgba(10,14,36,.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .hero{position:relative;overflow:hidden;border-radius:var(--r-lg);background:var(--grad);color:#fff;padding:1.3rem 1.4rem;margin-bottom:var(--s4)}
 .hero::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 12%,rgba(255,255,255,.28),transparent 55%);pointer-events:none}
 .hero .hero-date{font-size:.78rem;opacity:.85}

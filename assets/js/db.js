@@ -1,5 +1,5 @@
 /* Firebase layer: auth + realtime database helpers. SDK is the same local bundle the site uses. */
-import { firebaseConfig, APP_CHECK_SITE_KEY } from './config.js?v=20261130g';
+import { firebaseConfig, APP_CHECK_SITE_KEY } from './config.js?v=20261130h';
 
 export const DEMO = new URLSearchParams(location.search).has('demo');
 const MOCK = {
@@ -101,7 +101,7 @@ export async function saveAdminUser(u) {
   const now = Date.now();
   await m.update(m.ref(db, path), {
     uid: u.uid, displayName: u.displayName || '', email: u.email || '', photoURL: u.photoURL || '',
-    createdAt: prev && prev.createdAt ? prev.createdAt : now, lastLoginAt: now });
+    provider: 'google.com', createdAt: prev && prev.createdAt ? prev.createdAt : now, lastLoginAt: now });
   return !prev;
 }
 export async function listUsers(kind) {

@@ -163,6 +163,9 @@
           "lastLoginAt": {
             ".validate": "newData.isNumber()"
           },
+          "provider": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
           "$other": {
             ".validate": false
           }
@@ -191,6 +194,9 @@
           },
           "lastLoginAt": {
             ".validate": "newData.isNumber()"
+          },
+          "provider": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
           },
           "$other": {
             ".validate": false

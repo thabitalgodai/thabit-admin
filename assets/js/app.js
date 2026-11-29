@@ -1,13 +1,13 @@
 /* App entry: auth gate, shell, hash router. */
-import { h, icon, clear } from './core.js?v=20261130g';
-import { t, setLang, setTheme, curTheme, lang } from './i18n.js?v=20261130g';
-import { fb, signInGoogle, signOut, isAdmin, saveAdminUser, DEMO } from './db.js?v=20261130g';
-import { SITE_URL } from './config.js?v=20261130g';
-import { viewApps } from './view-apps.js?v=20261130g';
-import { viewAppForm } from './view-appform.js?v=20261130g';
-import { viewDash, viewReviews, viewContent } from './views-main.js?v=20261130g';
-import { viewAdmins, viewSettings } from './views-sys.js?v=20261130g';
-import { viewUsers, viewUserDetail, avatar } from './view-users.js?v=20261130g';
+import { h, icon, clear } from './core.js?v=20261130h';
+import { t, setLang, setTheme, curTheme, lang } from './i18n.js?v=20261130h';
+import { fb, signInGoogle, signOut, isAdmin, saveAdminUser, DEMO } from './db.js?v=20261130h';
+import { SITE_URL } from './config.js?v=20261130h';
+import { viewApps } from './view-apps.js?v=20261130h';
+import { viewAppForm } from './view-appform.js?v=20261130h';
+import { viewDash, viewReviews, viewContent } from './views-main.js?v=20261130h';
+import { viewAdmins, viewSettings } from './views-sys.js?v=20261130h';
+import { viewUsers, viewUserDetail, avatar } from './view-users.js?v=20261130h';
 
 const app = document.getElementById('app');
 let currentUser = null;
@@ -101,7 +101,7 @@ function renderShell(user) {
       h('a', { class: 'icon-btn', href: SITE_URL, target: '_blank', rel: 'noopener', title: t('viewSite') }, icon('i-external-link')),
       langBtn(), themeBtn(),
       h('span', { class: 'user-chip' }, user.photoURL ? h('img', { src: user.photoURL, alt: '' }) : null))));
-  clear(app).append(header, DEMO ? h('div', { class: 'note warn', style: 'border-radius:0;text-align:center', text: lang() === 'ar' ? 'وضع المعاينة — بيانات تجريبية ولا يتم حفظ أي تعديل' : 'Preview mode — sample data, nothing is saved' }) : null, h('div', { class: 'layout' }, side, view), sideBg);
+  clear(app).append(header, DEMO ? h('div', { class: 'note warn', style: 'border-radius:0;text-align:center', text: lang() === 'ar' ? 'وضع المعاينة — بيانات تجريبية ولا يتم حفظ أي تعديل' : 'Preview mode — sample data, nothing is saved' }) : null, h('div', { class: 'layout' }, sideBg, side, view));
 
   function route() {
     const hash = location.hash || '#/';
