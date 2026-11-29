@@ -1,8 +1,8 @@
 /* Users section: two tabs (site users / admin users), user detail, add/remove admin. */
-import { h, icon, clear } from './core.js?v=20261130f';
-import { t } from './i18n.js?v=20261130f';
-import { field, input, notice } from './vlib.js?v=20261130f';
-import { listUsers, adminUids, setAdmin, dbGet, dbUpdate } from './db.js?v=20261130f';
+import { h, icon, clear } from './core.js?v=20261130g';
+import { t } from './i18n.js?v=20261130g';
+import { field, input, notice } from './vlib.js?v=20261130g';
+import { listUsers, adminUids, setAdmin, dbGet, dbUpdate } from './db.js?v=20261130g';
 
 let tab = 'site';
 const dt = (ts) => ts ? new Date(+ts).toISOString().slice(0, 10) : '—';

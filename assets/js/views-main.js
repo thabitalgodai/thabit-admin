@@ -1,9 +1,9 @@
 /* Dashboard (merged stat+section cards), reviews, content views. */
-import { h, icon, clear } from './core.js?v=20261130f';
-import { t, lang } from './i18n.js?v=20261130f';
-import { field, input, textarea, select, notice, stars, biName } from './vlib.js?v=20261130f';
-import { dbGet, dbSet, dbUpdate, dbRemove } from './db.js?v=20261130f';
-import { avatar } from './view-users.js?v=20261130f';
+import { h, icon, clear } from './core.js?v=20261130g';
+import { t, lang } from './i18n.js?v=20261130g';
+import { field, input, textarea, select, notice, stars, biName } from './vlib.js?v=20261130g';
+import { dbGet, dbSet, dbUpdate, dbRemove } from './db.js?v=20261130g';
+import { avatar } from './view-users.js?v=20261130g';
 
 export async function viewDash(view, go, user) {
   clear(view);

@@ -1,13 +1,13 @@
 /* App entry: auth gate, shell, hash router. */
-import { h, icon, clear } from './core.js?v=20261130f';
-import { t, setLang, setTheme, curTheme, lang } from './i18n.js?v=20261130f';
-import { fb, signInGoogle, signOut, isAdmin, saveAdminUser, DEMO } from './db.js?v=20261130f';
-import { SITE_URL } from './config.js?v=20261130f';
-import { viewApps } from './view-apps.js?v=20261130f';
-import { viewAppForm } from './view-appform.js?v=20261130f';
-import { viewDash, viewReviews, viewContent } from './views-main.js?v=20261130f';
-import { viewAdmins, viewSettings } from './views-sys.js?v=20261130f';
-import { viewUsers, viewUserDetail, avatar } from './view-users.js?v=20261130f';
+import { h, icon, clear } from './core.js?v=20261130g';
+import { t, setLang, setTheme, curTheme, lang } from './i18n.js?v=20261130g';
+import { fb, signInGoogle, signOut, isAdmin, saveAdminUser, DEMO } from './db.js?v=20261130g';
+import { SITE_URL } from './config.js?v=20261130g';
+import { viewApps } from './view-apps.js?v=20261130g';
+import { viewAppForm } from './view-appform.js?v=20261130g';
+import { viewDash, viewReviews, viewContent } from './views-main.js?v=20261130g';
+import { viewAdmins, viewSettings } from './views-sys.js?v=20261130g';
+import { viewUsers, viewUserDetail, avatar } from './view-users.js?v=20261130g';
 
 const app = document.getElementById('app');
 let currentUser = null;
