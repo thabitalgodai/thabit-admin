@@ -133,6 +133,38 @@ const STR = {
     langBtn: 'العربية', themeLight: 'Light', themeDark: 'Dark', yes: 'Yes', no: 'No',
   },
 };
+
+const X = {
+  ar: {
+    navUsers: 'المستخدمون', usersTitle: 'المستخدمون', usersSub: 'حسابات الموقع وحسابات الأدمن.',
+    tabSite: 'مستخدمو الموقع', tabAdmin: 'مستخدمو الأدمن', noUsers: 'لا يوجد مستخدمون هنا بعد.',
+    usersNeedRules: 'تعذرت قراءة المستخدمين. انشر قواعد Firebase الجديدة أولاً.',
+    userDetail: 'تفاصيل المستخدم', uName: 'الاسم', uEmail: 'البريد', uUid: 'المعرّف UID', uCreated: 'أول دخول', uLast: 'آخر دخول',
+    isAdminBadge: 'أدمن', makeAdmin: 'تعيين كأدمن', unmakeAdmin: 'إزالة من الأدمن', adminAdded: 'تم تعيينه أدمن.', adminRemoved: 'تمت إزالته من الأدمن.',
+    cantSelf: 'لا يمكنك إزالة نفسك من الأدمن.', saveUser: 'حفظ التعديل', userSaved: 'حُفظ التعديل.', userNotFound: 'المستخدم غير موجود.',
+    hiMorning: 'صباح الخير', hiEvening: 'مساء الخير', heroSub: 'نظرة سريعة على كل أقسام الموقع.',
+    mApps: 'التطبيقات', mReviews: 'التقييمات والردود', mUsers: 'المستخدمون', mAdmins: 'الأدمنز', mContent: 'محتوى الموقع', mSettings: 'الإعدادات',
+    sApps: 'تطبيق منشور', sReviews: 'تقييم', sUsers: 'مستخدم موقع', sAdmins: 'حساب مصرّح', sContent: 'النصوص والأقسام', sSettings: 'المفاتيح والربط',
+    searchApps: 'ابحث باسم التطبيق...', noRating: 'بلا تقييم', mb: 'ميغا', sizeNA: '—', draftB: 'مسودة',
+    replyBy: 'رد الإدارة', allApps: 'اختر التطبيق', ratingAvg: 'متوسط التقييم', ofReviews: 'تقييم', hiddenB: 'مخفي',
+    signOutLong: 'تسجيل الخروج', adminRole: 'مشرف',
+  },
+  en: {
+    navUsers: 'Users', usersTitle: 'Users', usersSub: 'Site accounts and admin accounts.',
+    tabSite: 'Site users', tabAdmin: 'Admin users', noUsers: 'No users here yet.',
+    usersNeedRules: 'Could not read users. Publish the new Firebase rules first.',
+    userDetail: 'User details', uName: 'Name', uEmail: 'Email', uUid: 'UID', uCreated: 'First sign-in', uLast: 'Last sign-in',
+    isAdminBadge: 'Admin', makeAdmin: 'Make admin', unmakeAdmin: 'Remove from admins', adminAdded: 'Made admin.', adminRemoved: 'Removed from admins.',
+    cantSelf: 'You cannot remove yourself from admins.', saveUser: 'Save changes', userSaved: 'Changes saved.', userNotFound: 'User not found.',
+    hiMorning: 'Good morning', hiEvening: 'Good evening', heroSub: 'A quick look at every section of the site.',
+    mApps: 'Apps', mReviews: 'Reviews & replies', mUsers: 'Users', mAdmins: 'Admins', mContent: 'Site content', mSettings: 'Settings',
+    sApps: 'published apps', sReviews: 'reviews', sUsers: 'site users', sAdmins: 'authorized accounts', sContent: 'Texts and sections', sSettings: 'Keys and links',
+    searchApps: 'Search by app name...', noRating: 'No rating', mb: 'MB', sizeNA: '—', draftB: 'Draft',
+    replyBy: 'Admin reply', allApps: 'Pick an app', ratingAvg: 'Average rating', ofReviews: 'reviews', hiddenB: 'Hidden',
+    signOutLong: 'Sign out', adminRole: 'Admin',
+  },
+};
+Object.assign(STR.ar, X.ar); Object.assign(STR.en, X.en);
 export function lang() { return document.documentElement.lang === 'en' ? 'en' : 'ar'; }
 export function t(k) { return (STR[lang()] && STR[lang()][k]) || STR.ar[k] || k; }
 export function setLang(l) {

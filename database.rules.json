@@ -139,18 +139,62 @@
       }
     },
     "users": {
-      "$uid": {
-        ".read": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)",
-        ".write": "auth != null && auth.uid === $uid",
-        ".validate": "newData.hasChildren(['displayName'])",
-        "displayName": {
-          ".validate": "newData.isString() && newData.val().length <= 80"
-        },
-        "photoURL": {
-          ".validate": "newData.isString() && newData.val().length <= 500"
-        },
-        "$other": {
-          ".validate": false
+      "users_portfolio": {
+        ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+        "$uid": {
+          ".read": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)",
+          ".write": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)",
+          ".validate": "newData.hasChildren(['uid', 'displayName'])",
+          "uid": {
+            ".validate": "newData.val() === $uid"
+          },
+          "displayName": {
+            ".validate": "newData.isString() && newData.val().length <= 80"
+          },
+          "email": {
+            ".validate": "newData.isString() && newData.val().length <= 200"
+          },
+          "photoURL": {
+            ".validate": "newData.isString() && newData.val().length <= 500"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "lastLoginAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "users_admin": {
+        ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+        "$uid": {
+          ".read": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)",
+          ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+          ".validate": "newData.hasChildren(['uid', 'displayName'])",
+          "uid": {
+            ".validate": "newData.val() === $uid"
+          },
+          "displayName": {
+            ".validate": "newData.isString() && newData.val().length <= 80"
+          },
+          "email": {
+            ".validate": "newData.isString() && newData.val().length <= 200"
+          },
+          "photoURL": {
+            ".validate": "newData.isString() && newData.val().length <= 500"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "lastLoginAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
         }
       }
     }

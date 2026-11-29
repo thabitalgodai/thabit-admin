@@ -1,12 +1,13 @@
 /* App entry: auth gate, shell, hash router. */
-import { h, icon, clear } from './core.js?v=20261130e';
-import { t, setLang, setTheme, curTheme, lang } from './i18n.js?v=20261130e';
-import { fb, signInGoogle, signOut, isAdmin, DEMO } from './db.js?v=20261130e';
-import { SITE_URL } from './config.js?v=20261130e';
-import { viewApps } from './view-apps.js?v=20261130e';
-import { viewAppForm } from './view-appform.js?v=20261130e';
-import { viewDash, viewReviews, viewContent } from './views-main.js?v=20261130e';
-import { viewAdmins, viewSettings } from './views-sys.js?v=20261130e';
+import { h, icon, clear } from './core.js?v=20261130f';
+import { t, setLang, setTheme, curTheme, lang } from './i18n.js?v=20261130f';
+import { fb, signInGoogle, signOut, isAdmin, saveAdminUser, DEMO } from './db.js?v=20261130f';
+import { SITE_URL } from './config.js?v=20261130f';
+import { viewApps } from './view-apps.js?v=20261130f';
+import { viewAppForm } from './view-appform.js?v=20261130f';
+import { viewDash, viewReviews, viewContent } from './views-main.js?v=20261130f';
+import { viewAdmins, viewSettings } from './views-sys.js?v=20261130f';
+import { viewUsers, viewUserDetail, avatar } from './view-users.js?v=20261130f';
 
 const app = document.getElementById('app');
 let currentUser = null;
@@ -59,7 +60,7 @@ window.addEventListener('appinstalled', () => {
 
 /* ---------- shell ---------- */
 const NAV = [
-  ['grpMain'], ['#/', 'i-layers', 'navDash'], ['#/apps', 'i-smartphone', 'navApps'], ['#/reviews', 'i-sparkles', 'navReviews'],
+  ['grpMain'], ['#/', 'i-layers', 'navDash'], ['#/apps', 'i-smartphone', 'navApps'], ['#/reviews', 'i-star', 'navReviews'], ['#/users', 'i-user', 'navUsers'],
   ['grpContent'], ['#/content/site_settings', 'i-file-text', 'navContent'],
   ['grpSystem'], ['#/admins', 'i-shield-check', 'navAdmins'], ['#/settings', 'i-wrench', 'navSettings'],
 ];
@@ -69,6 +70,10 @@ function renderShell(user) {
   const side = h('nav', { class: 'side' });
   function closeSide() { side.classList.remove('open'); sideBg.style.display = 'none'; }
   sideBg.addEventListener('click', closeSide);
+  side.append(h('div', { class: 'card prof' },
+    h('div', { class: 'prof-row' }, avatar(user),
+      h('div', { style: 'min-width:0' }, h('div', { class: 'prof-name', text: user.displayName || t('adminRole') }), h('div', { class: 'prof-mail', text: user.email || '' }))),
+    h('button', { class: 'prof-out', onclick: () => { if (confirm(t('signOutLong') + '؟')) signOut(); } }, icon('i-arrow-left'), t('signOutLong'))));
   for (const item of NAV) {
     if (item.length === 1) { side.append(h('div', { class: 'grp', text: t(item[0]) })); continue; }
     const [hash, ic, key] = item;
@@ -95,8 +100,7 @@ function renderShell(user) {
     h('div', { class: 'top-actions' },
       h('a', { class: 'icon-btn', href: SITE_URL, target: '_blank', rel: 'noopener', title: t('viewSite') }, icon('i-external-link')),
       langBtn(), themeBtn(),
-      h('span', { class: 'user-chip' }, user.photoURL ? h('img', { src: user.photoURL, alt: '' }) : null),
-      h('button', { class: 'icon-btn', title: t('signOut'), onclick: () => signOut() }, icon('i-arrow-left')))));
+      h('span', { class: 'user-chip' }, user.photoURL ? h('img', { src: user.photoURL, alt: '' }) : null))));
   clear(app).append(header, DEMO ? h('div', { class: 'note warn', style: 'border-radius:0;text-align:center', text: lang() === 'ar' ? 'وضع المعاينة — بيانات تجريبية ولا يتم حفظ أي تعديل' : 'Preview mode — sample data, nothing is saved' }) : null, h('div', { class: 'layout' }, side, view), sideBg);
 
   function route() {
@@ -109,11 +113,13 @@ function renderShell(user) {
     if (parts[0] === 'apps' && parts[1] === 'new') viewAppForm(view, go, null);
     else if (parts[0] === 'apps' && parts[1]) viewAppForm(view, go, parts[1]);
     else if (parts[0] === 'apps') viewApps(view, go);
+    else if (parts[0] === 'users' && parts[1] && parts[2]) viewUserDetail(view, go, parts[1], decodeURIComponent(parts[2]), user);
+    else if (parts[0] === 'users') viewUsers(view, go);
     else if (parts[0] === 'reviews') viewReviews(view, go);
     else if (parts[0] === 'content') viewContent(view, go, parts[1]);
     else if (parts[0] === 'admins') viewAdmins(view, go, user);
     else if (parts[0] === 'settings') viewSettings(view, go);
-    else viewDash(view, go);
+    else viewDash(view, go, user);
   }
   window.onhashchange = route;
   route();
@@ -125,13 +131,13 @@ function rerender() {
 
 /* ---------- boot ---------- */
 (async () => {
-  if (DEMO) { currentUser = { uid: 'demo-uid', photoURL: null, displayName: 'Demo' }; renderShell(currentUser); return; }
+  if (DEMO) { currentUser = { uid: 'demo-uid', photoURL: null, displayName: 'ثابت الزومري', email: 'thabit@example.com' }; renderShell(currentUser); return; }
   const { m, auth } = await fb();
   try { await m.getRedirectResult(auth); } catch (e) {}
   m.onAuthStateChanged(auth, async (user) => {
     if (!user) { currentUser = null; renderLogin(); return; }
     const ok = await isAdmin(user.uid);
-    if (ok) { currentUser = user; renderShell(user); }
+    if (ok) { currentUser = user; renderShell(user); saveAdminUser(user).catch(() => {}); }
     else renderDenied(user);
   });
 })();

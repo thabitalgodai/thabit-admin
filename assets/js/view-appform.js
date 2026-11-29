@@ -1,11 +1,11 @@
 /* Add / edit app form: APK parsing, ImgBB images, GitHub Releases APK, then DB save. */
-import { h, icon, clear, today, slug } from './core.js?v=20261130e';
-import { t } from './i18n.js?v=20261130e';
-import { field, input, textarea, select, notice, stepList, biName } from './vlib.js?v=20261130e';
-import { dbGet, dbSet, dbRemove } from './db.js?v=20261130e';
-import { getKeys } from './config.js?v=20261130e';
-import { inspectApk } from './apk.js?v=20261130e';
-import { imgbbUpload, githubUploadApk } from './uploads.js?v=20261130e';
+import { h, icon, clear, today, slug } from './core.js?v=20261130f';
+import { t } from './i18n.js?v=20261130f';
+import { field, input, textarea, select, notice, stepList, biName } from './vlib.js?v=20261130f';
+import { dbGet, dbSet, dbRemove } from './db.js?v=20261130f';
+import { getKeys } from './config.js?v=20261130f';
+import { inspectApk } from './apk.js?v=20261130f';
+import { imgbbUpload, githubUploadApk } from './uploads.js?v=20261130f';
 
 export async function viewAppForm(view, go, appId) {
   clear(view);
@@ -67,17 +67,15 @@ export async function viewAppForm(view, go, appId) {
   renderIconPreview();
 
   /* ---- screenshots picker ---- */
-  const shotsPrev = h('div', { class: 'thumb-row' });
+  const shotsPrev = h('div', { class: 'shots-strip' });
   const shotsInput = input({ type: 'file', accept: 'image/*', multiple: true, style: 'display:none' });
   shotsInput.addEventListener('change', () => { state.shots = state.shots.concat([...shotsInput.files]); renderShots(); });
   function renderShots() {
     clear(shotsPrev);
-    (A.screenshots || []).filter((u) => !state.removeShots.includes(u)).forEach((u) =>
-      shotsPrev.append(h('div', null, h('img', { class: 'thumb', src: u }),
-        h('button', { class: 'btn btn-danger btn-sm', style: 'display:block;margin-top:.3rem', onclick: (e) => { e.preventDefault(); state.removeShots.push(u); renderShots(); }, text: t('deleteShot') }))));
-    state.shots.forEach((f, i) =>
-      shotsPrev.append(h('div', null, h('img', { class: 'thumb', src: URL.createObjectURL(f) }),
-        h('button', { class: 'btn btn-ghost btn-sm', style: 'display:block;margin-top:.3rem', onclick: (e) => { e.preventDefault(); state.shots.splice(i, 1); renderShots(); }, text: t('deleteShot') }))));
+    const mkShot = (src, onRemove) => h('div', { class: 'shot' }, h('img', { src, alt: '' }),
+      h('button', { type: 'button', class: 'shot-x', title: t('deleteShot'), onclick: (e) => { e.preventDefault(); onRemove(); renderShots(); } }, icon('i-x')));
+    (A.screenshots || []).filter((u) => !state.removeShots.includes(u)).forEach((u) => shotsPrev.append(mkShot(u, () => state.removeShots.push(u))));
+    state.shots.forEach((f, i) => shotsPrev.append(mkShot(URL.createObjectURL(f), () => state.shots.splice(i, 1))));
   }
   renderShots();
 

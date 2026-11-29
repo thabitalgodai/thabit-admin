@@ -1,45 +1,45 @@
-/* Dashboard, reviews, content, admins, settings views. */
-import { h, icon, clear } from './core.js?v=20261130e';
-import { t } from './i18n.js?v=20261130e';
-import { field, input, textarea, select, notice, stars, biName } from './vlib.js?v=20261130e';
-import { dbGet, dbSet, dbUpdate, dbRemove } from './db.js?v=20261130e';
-import { getKeys, setKeys, SEED_URL, SITE_URL } from './config.js?v=20261130e';
-import { ghTest } from './uploads.js?v=20261130e';
+/* Dashboard (merged stat+section cards), reviews, content views. */
+import { h, icon, clear } from './core.js?v=20261130f';
+import { t, lang } from './i18n.js?v=20261130f';
+import { field, input, textarea, select, notice, stars, biName } from './vlib.js?v=20261130f';
+import { dbGet, dbSet, dbUpdate, dbRemove } from './db.js?v=20261130f';
+import { avatar } from './view-users.js?v=20261130f';
 
-export async function viewDash(view, go) {
+export async function viewDash(view, go, user) {
   clear(view);
-  view.append(h('h1', { class: 'view-title', text: t('dashTitle') }), h('p', { class: 'view-sub', text: t('dashSub') }));
-  const grid = h('div', { class: 'grid cols2m' }, h('span', { class: 'spin' }));
+  const hr = new Date().getHours();
+  const nm = ((user && (user.displayName || '')) || '').split(' ')[0];
+  const date = new Date().toLocaleDateString(lang() === 'ar' ? 'ar' : 'en-GB', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  view.append(h('div', { class: 'hero' },
+    h('div', { class: 'hero-date', text: date }),
+    h('div', { class: 'hero-hi', text: (hr < 12 ? t('hiMorning') : t('hiEvening')) + (nm ? '، ' + nm : '') }),
+    h('div', { class: 'hero-sub', text: t('heroSub') })));
+  const grid = h('div', { class: 'mstats' });
   view.append(grid);
-  const [apps, drafts, reviews, replies, seeded] = await Promise.all([
-    dbGet('apps').catch(() => null), dbGet('drafts/apps').catch(() => null),
-    dbGet('reviews').catch(() => null), dbGet('admin_replies').catch(() => null), dbGet('meta/seeded').catch(() => null)]);
-  const count = (o) => o ? Object.values(o).reduce((n, r) => n + Object.keys(r || {}).length, 0) : 0;
-  clear(grid).append(
-    stat(Object.keys(apps || {}).length, t('stApps'), 'i-smartphone'),
-    stat(Object.keys(drafts || {}).length, t('stDrafts'), 'i-eye'),
-    stat(count(reviews), t('stReviews'), 'i-star'),
-    stat(count(replies), t('stReplies'), 'i-mail'));
-  view.append(h('div', { style: 'margin-top:1rem' },
-    notice(seeded === true ? 'ok' : 'warn', seeded === true ? t('seededYes') : t('seededNo') + ' — ' + t('goSeed'))));
   const cards = [
-    ['#/apps', 'i-smartphone', 'navApps'],
-    ['#/reviews', 'i-sparkles', 'navReviews'],
-    ['#/content/site_settings', 'i-file-text', 'navContent'],
-    ['#/admins', 'i-shield-check', 'navAdmins'],
-    ['#/settings', 'i-wrench', 'navSettings'],
+    ['#/apps', 'i-smartphone', 'mApps', 'sApps', 'apps'], ['#/reviews', 'i-star', 'mReviews', 'sReviews', 'reviews'],
+    ['#/users', 'i-user', 'mUsers', 'sUsers', 'users'], ['#/admins', 'i-shield-check', 'mAdmins', 'sAdmins', 'admins'],
+    ['#/content/site_settings', 'i-file-text', 'mContent', 'sContent', null], ['#/settings', 'i-wrench', 'mSettings', 'sSettings', null],
   ];
-  view.append(h('h2', { class: 'dash-h', text: t('dashSections') }),
-    h('div', { class: 'dashnav' }, cards.map(([hash, ic, key]) =>
-      h('a', { class: 'dash-card', href: hash },
-        h('span', { class: 'dash-ic' }, icon(ic)),
-        h('span', { class: 'dash-lb', text: t(key) }),
-        h('span', { class: 'dash-ar' }, icon(document.dir === 'rtl' ? 'i-arrow-left' : 'i-arrow-right'))))));
-  function stat(v, l, ic) {
-    return h('div', { class: 'card stat-hero' },
-      h('span', { class: 'stat-ic' }, icon(ic)),
-      h('div', null, h('b', { text: String(v) }), h('span', { class: 'stat-lb', text: l })));
-  }
+  const nums = {};
+  const mk = ([hash, ic, lb, sub, key]) => {
+    const num = h('div', { class: 'm-num', text: key ? '…' : '' });
+    nums[key] = num;
+    return h('a', { class: 'card mstat', href: hash },
+      h('span', { class: 'm-ic' }, icon(ic)),
+      h('span', { class: 'm-ar' }, icon(document.dir === 'rtl' ? 'i-arrow-left' : 'i-arrow-right')),
+      key ? num : null,
+      h('div', { class: 'm-lb', text: t(lb) }), h('div', { class: 'm-sub', text: t(sub) }));
+  };
+  for (const c of cards) grid.append(mk(c));
+  const [apps, reviews, users, admins] = await Promise.all([
+    dbGet('apps').catch(() => null), dbGet('reviews').catch(() => null),
+    dbGet('users/users_portfolio').catch(() => null), dbGet('admins').catch(() => null)]);
+  const count = (o) => o ? Object.values(o).reduce((n, r) => n + Object.keys(r || {}).length, 0) : 0;
+  nums.apps.textContent = Object.keys(apps || {}).length;
+  nums.reviews.textContent = count(reviews);
+  nums.users.textContent = users ? Object.keys(users).length : '—';
+  nums.admins.textContent = admins ? Object.keys(admins).filter((k) => admins[k] === true).length : '—';
 }
 
 export async function viewReviews(view, go) {
@@ -50,7 +50,7 @@ export async function viewReviews(view, go) {
   if (!ids.length) { view.append(notice('info', t('noApps'))); return; }
   const sel = select({}, ids.map((id) => ({ v: id, l: biName(apps[id].name) || id })));
   const box = h('div', null);
-  view.append(h('div', { class: 'card' }, field(t('pickApp'), sel)), box);
+  view.append(h('div', { class: 'card' }, field(t('allApps'), sel)), box);
   sel.addEventListener('change', () => load(sel.value));
   load(ids[0]);
   async function load(appId) {
@@ -58,35 +58,38 @@ export async function viewReviews(view, go) {
     const [revs, replies] = await Promise.all([dbGet('reviews/' + appId).catch(() => null), dbGet('admin_replies/' + appId).catch(() => null)]);
     clear(box);
     if (!revs) { box.append(notice('info', t('noReviews'))); return; }
+    const all = Object.values(revs).map((r) => +r.rating || 0).filter(Boolean);
+    const avg = all.length ? all.reduce((a, b) => a + b, 0) / all.length : 0;
+    box.append(h('div', { class: 'card', style: 'display:flex;align-items:center;gap:1rem' },
+      h('div', { style: 'font-size:2rem;font-weight:800;line-height:1', text: avg.toFixed(1) }),
+      h('div', null, stars(Math.round(avg)), h('div', { class: 'muted', text: t('ratingAvg') + ' · ' + all.length + ' ' + t('ofReviews') }))));
     for (const [uid, r] of Object.entries(revs).sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0))) {
       const rep = replies && replies[uid];
-      const card = h('div', { class: 'card' },
-        h('div', { class: 'review-head' },
-          r.photo ? h('img', { src: r.photo, alt: '' }) : null,
-          h('b', { text: r.name || '?' }), stars(r.rating || 0),
-          h('span', { class: 'muted mono', text: r.createdAt ? new Date(r.createdAt).toISOString().slice(0, 10) : '' }),
-          h('span', { style: 'margin-inline-start:auto' },
-            h('button', { class: 'btn btn-danger btn-sm', onclick: async () => { if (!confirm(t('revDelConfirm'))) return; await dbRemove(`reviews/${appId}/${uid}`); load(appId); } }, icon('i-trash-2'), t('revDel')))),
-        r.text ? h('p', { text: r.text }) : null);
       const ta = textarea({ rows: 2, placeholder: t('replyPh') });
       if (rep) ta.value = rep.text || '';
-      const status = rep && rep.status === 'hidden' ? h('span', { class: 'badge warn', text: t('hidden') }) : null;
-      card.append(h('div', { class: 'divider' }),
-        h('div', { class: 'review-head' }, h('b', { text: t('reply') }), status),
-        ta,
-        h('div', { class: 'row-actions', style: 'margin-top:.5rem' },
-          h('button', { class: 'btn btn-primary btn-sm', onclick: async (e) => {
-            e.target.disabled = true;
-            try {
-              const now = Date.now();
-              await dbSet(`admin_replies/${appId}/${uid}`, { text: ta.value.trim(), createdAt: rep ? rep.createdAt : now, updatedAt: now, status: (rep && rep.status) || 'published' });
-              load(appId);
-            } catch (err) { alert(err.message); e.target.disabled = false; }
-          } }, icon('i-check'), t('replySave')),
-          rep ? h('button', { class: 'btn btn-ghost btn-sm', onclick: async () => {
-            await dbUpdate(`admin_replies/${appId}/${uid}`, { status: rep.status === 'hidden' ? 'published' : 'hidden', updatedAt: Date.now() }); load(appId);
-          } }, rep.status === 'hidden' ? t('replyShow') : t('replyHide')) : null,
-          rep ? h('button', { class: 'btn btn-danger btn-sm', onclick: async () => { await dbRemove(`admin_replies/${appId}/${uid}`); load(appId); } }, t('replyDel')) : null));
+      const card = h('div', { class: 'card rev' },
+        h('div', { class: 'rev-top' },
+          avatar({ displayName: r.name, photoURL: r.photo }),
+          h('div', { class: 'rev-who' }, h('b', { text: r.name || '?' }),
+            h('div', { class: 'muted' }, stars(r.rating || 0), ' ', r.createdAt ? new Date(r.createdAt).toISOString().slice(0, 10) : '')),
+          h('button', { class: 'a-btn danger', title: t('revDel'), onclick: async () => { if (!confirm(t('revDelConfirm'))) return; await dbRemove(`reviews/${appId}/${uid}`); load(appId); } }, icon('i-x'))),
+        r.text ? h('p', { style: 'margin:0', text: r.text }) : null,
+        h('div', { class: 'reply-box' },
+          h('div', { class: 'rb-lb' }, icon('i-mail'), t('replyBy'), rep && rep.status === 'hidden' ? h('span', { class: 'badge warn', text: t('hiddenB') }) : null),
+          ta,
+          h('div', { class: 'row-actions', style: 'margin-top:.5rem' },
+            h('button', { class: 'btn btn-primary btn-sm', onclick: async (e) => {
+              e.currentTarget.disabled = true;
+              try {
+                const now = Date.now();
+                await dbSet(`admin_replies/${appId}/${uid}`, { text: ta.value.trim(), createdAt: rep ? rep.createdAt : now, updatedAt: now, status: (rep && rep.status) || 'published' });
+                load(appId);
+              } catch (err) { alert(err.message); e.currentTarget.disabled = false; }
+            } }, icon('i-check'), t('replySave')),
+            rep ? h('button', { class: 'btn btn-ghost btn-sm', onclick: async () => {
+              await dbUpdate(`admin_replies/${appId}/${uid}`, { status: rep.status === 'hidden' ? 'published' : 'hidden', updatedAt: Date.now() }); load(appId);
+            } }, rep.status === 'hidden' ? t('replyShow') : t('replyHide')) : null,
+            rep ? h('button', { class: 'btn btn-danger btn-sm', onclick: async () => { await dbRemove(`admin_replies/${appId}/${uid}`); load(appId); } }, t('replyDel')) : null)));
       box.append(card);
     }
   }

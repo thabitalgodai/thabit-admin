@@ -1,46 +1,54 @@
-/* Apps list view. */
-import { h, icon, clear } from './core.js?v=20261130e';
-import { t } from './i18n.js?v=20261130e';
-import { biName } from './vlib.js?v=20261130e';
-import { dbGet, dbRemove } from './db.js?v=20261130e';
+/* Apps list: Play-style cards (same data as the public site). */
+import { h, icon, clear } from './core.js?v=20261130f';
+import { t, lang } from './i18n.js?v=20261130f';
+import { biName } from './vlib.js?v=20261130f';
+import { dbGet, dbRemove, allRatings } from './db.js?v=20261130f';
 
+export function ratingText(r) {
+  return r && r.count ? '★ ' + r.avg.toFixed(1) + ' (' + r.count + ')' : t('noRating');
+}
 export async function viewApps(view, go) {
   clear(view);
   view.append(
     h('div', { style: 'display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem' },
       h('div', null, h('h1', { class: 'view-title', text: t('appsTitle') }), h('p', { class: 'view-sub', text: t('appsSub') })),
       h('button', { class: 'btn btn-primary', onclick: () => go('#/apps/new') }, icon('i-sparkles'), t('newApp'))));
-  const card = h('div', { class: 'card' }, h('span', { class: 'spin' }));
-  view.append(card);
-  let apps = {}, drafts = {};
-  try { apps = (await dbGet('apps')) || {}; drafts = (await dbGet('drafts/apps')) || {}; }
-  catch (e) { clear(card).append(h('div', { class: 'note err', text: t('errLoad') })); return; }
-  clear(card);
+  const q = h('input', { class: 'input', placeholder: t('searchApps'), style: 'margin-bottom:.9rem' });
+  const box = h('div', null, h('div', { class: 'card' }, h('span', { class: 'spin' })));
+  view.append(q, box);
+  let apps = {}, drafts = {}, cats = {}, rates = {};
+  try { [apps, drafts, cats, rates] = await Promise.all([dbGet('apps'), dbGet('drafts/apps'), dbGet('app_categories'), allRatings()]); apps = apps || {}; drafts = drafts || {}; cats = cats || {}; }
+  catch (e) { clear(box).append(h('div', { class: 'note err', text: t('errLoad') })); return; }
   const rows = [];
   for (const [id, a] of Object.entries(apps)) rows.push({ id, a, pub: true });
   for (const [id, a] of Object.entries(drafts)) rows.push({ id, a, pub: false });
   rows.sort((x, y) => (x.a.order || 99) - (y.a.order || 99));
-  if (!rows.length) { card.append(h('p', { class: 'muted', text: t('noApps') })); return; }
-  const tbl = h('table', { class: 'tbl' },
-    h('thead', null, h('tr', null,
-      h('th', { text: t('appNameF') }), h('th', { text: t('version') }),
-      h('th', { text: t('status') }), h('th', { class: 'col-m', text: t('updatedAt') }), h('th', { text: t('actions') }))),
-    h('tbody', null, rows.map(({ id, a, pub }) => h('tr', null,
-      h('td', null, h('div', { class: 'app-cell' },
-        a.iconUrl ? h('img', { src: a.iconUrl, alt: '' }) : h('span', { class: 'ic-ph' }, icon(a.iconKey || 'i-smartphone')),
-        h('div', null, h('div', { text: biName(a.name) }), h('div', { class: 'muted mono', text: id })))),
-      h('td', { class: 'mono', text: a.version || '—' }),
-      h('td', null, h('span', { class: 'badge ' + (pub ? 'ok' : 'mut'), text: pub ? t('published') : t('draft') })),
-      h('td', { class: 'mono col-m', text: a.updatedAt || '—' }),
-      h('td', null, h('div', { class: 'row-actions' },
-        h('button', { class: 'btn btn-ghost btn-sm', onclick: () => go('#/apps/' + id + '/edit') }, icon('i-wrench'), t('edit')),
-        h('button', {
-          class: 'btn btn-danger btn-sm', onclick: async (ev) => {
+  function render() {
+    const f = q.value.trim().toLowerCase();
+    clear(box);
+    const shown = rows.filter(({ id, a }) => !f || (biName(a.name) + ' ' + id + ' ' + ((a.name || {}).en || '')).toLowerCase().includes(f));
+    if (!shown.length) { box.append(h('p', { class: 'muted', text: t('noApps') })); return; }
+    for (const { id, a, pub } of shown) {
+      const cat = a.categoryId ? (biName(cats[a.categoryId]) || a.categoryId) : '';
+      box.append(h('div', { class: 'card appcard' },
+        h('span', { class: 'a-ic' }, a.iconUrl ? h('img', { src: a.iconUrl, alt: '' }) : (biName(a.name) || '?').charAt(0)),
+        h('div', { class: 'a-mid' },
+          h('div', { class: 'a-name' }, biName(a.name), !pub ? h('span', { class: 'badge mut', text: t('draftB'), style: 'margin-inline-start:.4rem' }) : null),
+          h('div', { class: 'a-cats', text: [cat, a.stage ? { completed: t('stCompleted'), 'in-progress': t('stProgress'), experimental: t('stExperimental') }[a.stage] : ''].filter(Boolean).join(' · ') }),
+          h('div', { class: 'a-meta' },
+            h('span', { class: 'a-rate', text: ratingText(rates[id]) }),
+            h('span', { text: a.sizeMB ? a.sizeMB + ' ' + t('mb') : t('sizeNA') }),
+            h('span', { class: 'mono', text: a.version ? 'v' + a.version : '' }))),
+        h('div', { class: 'a-acts' },
+          h('button', { class: 'a-btn', title: t('edit'), onclick: () => go('#/apps/' + id + '/edit') }, icon('i-wrench')),
+          h('button', { class: 'a-btn danger', title: t('del'), onclick: async (ev) => {
             if (!confirm(t('delAppConfirm'))) return;
-            ev.target.disabled = true;
+            ev.currentTarget.disabled = true;
             try { await dbRemove((pub ? 'apps/' : 'drafts/apps/') + id); viewApps(view, go); }
-            catch (e) { alert(e.message); ev.target.disabled = false; }
-          },
-        }, icon('i-trash-2'), t('del'))))))));
-  card.append(h('div', { class: 'tbl-wrap' }, tbl));
+            catch (e) { alert(e.message); }
+          } }, icon('i-x')))));
+    }
+  }
+  q.addEventListener('input', render);
+  render();
 }
