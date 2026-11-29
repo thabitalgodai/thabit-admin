@@ -172,6 +172,13 @@ textarea.json-ed{font-family:var(--font-mono);font-size:.85rem;direction:ltr;tex
 .divider{height:1px;background:var(--border);margin:var(--s5) 0}
 .kbd{font-family:var(--font-mono);background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:.05rem .4rem;font-size:.85em}
 
+/* ===== upload mode switch + field errors ===== */
+.seg-wrap{margin-top:1.2rem}
+.seg-lb{font-size:.85rem;font-weight:600;color:var(--text-2);margin-bottom:.45rem}
+.seg{display:flex;border:1px solid var(--border);border-radius:999px;overflow:hidden;background:var(--surface-2)}
+.seg-b{flex:1;display:flex;align-items:center;justify-content:center;gap:.5rem;padding:.75rem .8rem;font:inherit;font-weight:600;font-size:.9rem;color:var(--text-2);background:transparent;border:none;cursor:pointer;transition:background .2s,color .2s;min-height:2.8rem}
+.seg-b.on{background:var(--grad);color:#fff}
+.input.err{border-color:var(--err);box-shadow:0 0 0 3px var(--err-bg)}
 /* ===== dashboard hero ===== */
 .grid.cols2m{grid-template-columns:1fr 1fr}
 .stat-hero{display:flex;align-items:center;gap:1rem;padding:1.15rem 1.2rem;position:relative;overflow:hidden;transition:transform .25s var(--ease),box-shadow .25s,border-color .2s}

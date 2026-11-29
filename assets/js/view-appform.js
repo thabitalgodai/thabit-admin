@@ -1,11 +1,11 @@
 /* Add / edit app form: APK parsing, ImgBB images, GitHub Releases APK, then DB save. */
-import { h, icon, clear, today, slug } from './core.js?v=20261130c';
-import { t } from './i18n.js?v=20261130c';
-import { field, input, textarea, select, notice, stepList, biName } from './vlib.js?v=20261130c';
-import { dbGet, dbSet, dbRemove } from './db.js?v=20261130c';
-import { getKeys } from './config.js?v=20261130c';
-import { inspectApk } from './apk.js?v=20261130c';
-import { imgbbUpload, githubUploadApk } from './uploads.js?v=20261130c';
+import { h, icon, clear, today, slug } from './core.js?v=20261130d';
+import { t } from './i18n.js?v=20261130d';
+import { field, input, textarea, select, notice, stepList, biName } from './vlib.js?v=20261130d';
+import { dbGet, dbSet, dbRemove } from './db.js?v=20261130d';
+import { getKeys } from './config.js?v=20261130d';
+import { inspectApk } from './apk.js?v=20261130d';
+import { imgbbUpload, githubUploadApk } from './uploads.js?v=20261130d';
 
 export async function viewAppForm(view, go, appId) {
   clear(view);
@@ -18,7 +18,7 @@ export async function viewAppForm(view, go, appId) {
   }
   const A = existing || {};
   const keys = getKeys();
-  const state = { apkFile: null, iconBlob: null, iconFile: null, shots: [], apkInfo: null, removeShots: [] };
+  const state = { apkFile: null, iconBlob: null, iconFile: null, shots: [], apkInfo: null, removeShots: [], mode: 'gh' };
 
   /* ---- APK picker ---- */
   const apkChips = h('div', { class: 'chips' });
@@ -27,7 +27,7 @@ export async function viewAppForm(view, go, appId) {
   const apkDrop = h('div', { class: 'file-drop', onclick: () => apkInput.click() }, icon('i-download'), ' ', t('fApkPick'));
   apkInput.addEventListener('change', async () => {
     const f = apkInput.files[0]; if (!f) return;
-    state.apkFile = f; state.apkInfo = null; state.iconBlob = null;
+    state.apkFile = f; state.apkInfo = null; state.iconBlob = null; setMode('gh');
     clear(apkChips); clear(apkNote).append(notice('info', t('fApkParsing')));
     try {
       const info = await inspectApk(f);
@@ -130,16 +130,34 @@ export async function viewAppForm(view, go, appId) {
   const msg = h('div', null);
   const steps = stepList();
 
+  const segGh = h('button', { type: 'button', class: 'seg-b', onclick: () => setMode('gh') }, icon('i-git-branch'), t('modeGh'));
+  const segDirect = h('button', { type: 'button', class: 'seg-b', onclick: () => setMode('direct') }, icon('i-download'), t('modeDirect'));
+  function setMode(m) {
+    state.mode = m;
+    segGh.classList.toggle('on', m === 'gh');
+    segDirect.classList.toggle('on', m === 'direct');
+  }
+  const seg = h('div', { class: 'seg' }, segGh, segDirect);
+  setMode('gh');
+
   const saveBtn = h('button', { class: 'btn btn-primary' }, icon('i-check'), t('save'));
   saveBtn.addEventListener('click', async () => {
     clear(msg);
     const id = slug(idIn.value);
     const catTyped = catIn.value.trim();
-    if (!id || !nameAr.value.trim() || !nameEn.value.trim() || !catTyped) {
-      msg.append(notice('err', t('reqFail'))); return;
+    for (const el of [nameAr, nameEn, idIn, catIn, apkLinkIn]) el.classList.remove('err');
+    const missing = [];
+    if (!id) { missing.push(t('fId')); idIn.classList.add('err'); }
+    if (!nameAr.value.trim()) { missing.push(t('fNameAr')); nameAr.classList.add('err'); }
+    if (!nameEn.value.trim()) { missing.push(t('fNameEn')); nameEn.classList.add('err'); }
+    if (!catTyped) { missing.push(t('fCat')); catIn.classList.add('err'); }
+    const willUpload = !!state.apkFile && state.mode === 'gh';
+    if (!willUpload && !apkLinkIn.value.trim() && !A.apkUrl) { missing.push(t('fApkUrl')); apkLinkIn.classList.add('err'); }
+    if (missing.length) {
+      msg.append(notice('err', t('reqMissing') + ' ' + missing.join(' / '))); return;
     }
     const needImg = state.iconFile || state.iconBlob || state.shots.length;
-    const needGh = !!state.apkFile;
+    const needGh = willUpload;
     if ((needImg && !keys.imgbbKey) || (needGh && !(keys.ghToken && keys.ghOwner && keys.ghRepo))) {
       msg.append(notice('warn', t('needKeys'))); return;
     }
@@ -160,7 +178,7 @@ export async function viewAppForm(view, go, appId) {
       }
       let apkUrl = apkLinkIn.value.trim() || A.apkUrl || '';
       let releases = A.releases || [];
-      if (state.apkFile) {
+      if (willUpload) {
         const s = steps.add(t('upApk')); steps.run(s);
         const up = await githubUploadApk(keys, id, verInput.value.trim(), state.apkFile, nameEn.value.trim());
         apkUrl = up.url;
@@ -243,6 +261,7 @@ export async function viewAppForm(view, go, appId) {
       h('div', { class: 'form-row c2' }, field(t('fMinSdk'), sdkInput), h('div', null)),
       h('div', { class: 'form-row c2' }, field(t('fCreated'), createdIn), field(t('fUpdated'), updatedIn))),
     steps.el, msg,
+    h('div', { class: 'seg-wrap' }, h('div', { class: 'seg-lb', text: t('modeLb') }), seg),
     h('div', { style: 'display:flex;gap:.7rem;margin-top:1rem;flex-wrap:wrap' },
       saveBtn, h('button', { class: 'btn btn-ghost', onclick: () => go('#/apps') }, t('cancel'))));
 }
