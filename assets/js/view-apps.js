@@ -1,8 +1,8 @@
 /* Apps list view. */
-import { h, icon, clear } from './core.js?v=20261130b';
-import { t } from './i18n.js?v=20261130b';
-import { biName } from './vlib.js?v=20261130b';
-import { dbGet, dbRemove } from './db.js?v=20261130b';
+import { h, icon, clear } from './core.js?v=20261130c';
+import { t } from './i18n.js?v=20261130c';
+import { biName } from './vlib.js?v=20261130c';
+import { dbGet, dbRemove } from './db.js?v=20261130c';
 
 export async function viewApps(view, go) {
   clear(view);

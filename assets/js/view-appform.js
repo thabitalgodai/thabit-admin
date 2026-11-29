@@ -1,11 +1,11 @@
 /* Add / edit app form: APK parsing, ImgBB images, GitHub Releases APK, then DB save. */
-import { h, icon, clear, today, slug } from './core.js?v=20261130b';
-import { t } from './i18n.js?v=20261130b';
-import { field, input, textarea, select, notice, stepList, biName } from './vlib.js?v=20261130b';
-import { dbGet, dbSet, dbRemove } from './db.js?v=20261130b';
-import { getKeys } from './config.js?v=20261130b';
-import { inspectApk } from './apk.js?v=20261130b';
-import { imgbbUpload, githubUploadApk } from './uploads.js?v=20261130b';
+import { h, icon, clear, today, slug } from './core.js?v=20261130c';
+import { t } from './i18n.js?v=20261130c';
+import { field, input, textarea, select, notice, stepList, biName } from './vlib.js?v=20261130c';
+import { dbGet, dbSet, dbRemove } from './db.js?v=20261130c';
+import { getKeys } from './config.js?v=20261130c';
+import { inspectApk } from './apk.js?v=20261130c';
+import { imgbbUpload, githubUploadApk } from './uploads.js?v=20261130c';
 
 export async function viewAppForm(view, go, appId) {
   clear(view);
@@ -46,6 +46,9 @@ export async function viewAppForm(view, go, appId) {
       clear(apkNote).append(notice('ok', t('fApkDone')));
     } catch (e) { clear(apkNote).append(notice('err', t('fApkFail'))); }
   });
+
+  /* ---- APK direct link (skip upload when pasted) ---- */
+  const apkLinkIn = input({ dir: 'ltr', class: 'input mono', value: A.apkUrl || '', placeholder: 'https://…/app.apk' });
 
   /* ---- icon picker ---- */
   const iconPrev = h('div', { class: 'thumb-row' });
@@ -110,8 +113,16 @@ export async function viewAppForm(view, go, appId) {
   const verInput = input({ value: A.version || '', dir: 'ltr' });
   const sizeInput = input({ type: 'number', step: '0.01', value: A.sizeMB || '', dir: 'ltr' });
   const sdkInput = input({ type: 'number', value: A.minAndroid || '', dir: 'ltr' });
-  const createdIn = input({ type: 'date', value: A.createdAt || today(), dir: 'ltr' });
-  const updatedIn = input({ type: 'date', value: A.updatedAt || today(), dir: 'ltr' });
+  function dateIn(v) {
+    const el = input({ dir: 'ltr', inputmode: 'numeric', placeholder: '2026/11/29', value: String(v || today()).replaceAll('-', '/') });
+    el.addEventListener('input', () => {
+      const d = el.value.replace(/\D/g, '').slice(0, 8);
+      el.value = [d.slice(0, 4), d.slice(4, 6), d.slice(6, 8)].filter(Boolean).join('/');
+    });
+    return el;
+  }
+  const createdIn = dateIn(A.createdAt);
+  const updatedIn = dateIn(A.updatedAt);
   const statusSel = select({}, [
     { v: 'published', l: t('published'), sel: !isDraft },
     { v: 'draft', l: t('draft'), sel: isDraft }]);
@@ -147,12 +158,13 @@ export async function viewAppForm(view, go, appId) {
         for (const f of state.shots) shotsUrls.push(await imgbbUpload(keys.imgbbKey, f, f.name));
         steps.done(s);
       }
-      let apkUrl = A.apkUrl || '';
+      let apkUrl = apkLinkIn.value.trim() || A.apkUrl || '';
       let releases = A.releases || [];
       if (state.apkFile) {
         const s = steps.add(t('upApk')); steps.run(s);
         const up = await githubUploadApk(keys, id, verInput.value.trim(), state.apkFile, nameEn.value.trim());
         apkUrl = up.url;
+        apkLinkIn.value = up.url;
         releases = releases.concat([{ version: verInput.value.trim(), date: updatedIn.value, notes: { ar: newAr.value.trim(), en: newEn.value.trim() }, apkUrl }]);
         steps.done(s);
       }
@@ -192,7 +204,8 @@ export async function viewAppForm(view, go, appId) {
     } catch (e) {
       const runStep = steps.el.querySelector('.step.run');
       if (runStep) { runStep.classList.remove('run'); runStep.classList.add('fail'); }
-      msg.append(notice('err', t('failAt') + (e.message || e)));
+      if (e && e.status === 401) msg.append(notice('err', t('ghTokenExpired')));
+      else msg.append(notice('err', t('failAt') + (e.message || e)));
       saveBtn.disabled = false;
     }
   });
@@ -201,19 +214,21 @@ export async function viewAppForm(view, go, appId) {
     h('div', { class: 'card' },
       h('div', { class: 'legend' }, icon('i-download'), t('fApk')),
       field(t('fApk'), h('div', null, apkDrop, apkInput), t('fApkHint')),
-      apkChips, apkNote),
+      apkChips, apkNote,
+      field(t('fApkUrl'), apkLinkIn, t('fApkUrlHint'))),
     h('div', { class: 'card' },
       h('div', { class: 'legend' }, icon('i-file-text'), t('fBasics')),
       field(t('fId'), idIn, t('fIdHint')),
       h('div', { class: 'form-row c2' }, field(t('fNameAr'), nameAr), field(t('fNameEn'), nameEn)),
       h('div', { class: 'form-row c2' }, field(t('fDevAr'), devAr), field(t('fDevEn'), devEn)),
-      h('div', { class: 'form-row c3' }, field(t('fCat'), h('div', null, catIn, catDl), t('fCatHint')), field(t('fStage'), stageSel), field(t('fOrder'), orderIn)),
+      h('div', { class: 'form-row c2' }, field(t('fCat'), h('div', null, catIn, catDl), t('fCatHint')), field(t('fStage'), stageSel)),
+      h('div', { class: 'form-row c2' }, field(t('fOrder'), orderIn), field(t('fStatus'), statusSel)),
       h('label', { class: 'check' }, featChk, t('fFeatured')),
       h('div', { class: 'divider' }),
-      h('div', { class: 'form-row c2' }, field(t('fShortAr'), shortAr), field(t('fShortEn'), shortEn)),
-      h('div', { class: 'form-row c2' }, field(t('fDescAr'), descAr), field(t('fDescEn'), descEn)),
-      h('div', { class: 'form-row c2' }, field(t('fFeatAr'), featAr), field(t('fFeatEn'), featEn)),
-      h('div', { class: 'form-row c2' }, field(t('fNewAr'), newAr), field(t('fNewEn'), newEn)),
+      h('div', { class: 'form-row c2 area' }, field(t('fShortAr'), shortAr), field(t('fShortEn'), shortEn)),
+      h('div', { class: 'form-row c2 area' }, field(t('fDescAr'), descAr), field(t('fDescEn'), descEn)),
+      h('div', { class: 'form-row c2 area' }, field(t('fFeatAr'), featAr), field(t('fFeatEn'), featEn)),
+      h('div', { class: 'form-row c2 area' }, field(t('fNewAr'), newAr), field(t('fNewEn'), newEn)),
       field(t('fTech'), techIn)),
     h('div', { class: 'card' },
       h('div', { class: 'legend' }, icon('i-palette'), t('fMedia')),
@@ -224,8 +239,9 @@ export async function viewAppForm(view, go, appId) {
       shotsPrev),
     h('div', { class: 'card' },
       h('div', { class: 'legend' }, icon('i-rocket'), t('fMeta')),
-      h('div', { class: 'form-row c3' }, field(t('fVersion'), verInput), field(t('fSize'), sizeInput), field(t('fMinSdk'), sdkInput)),
-      h('div', { class: 'form-row c3' }, field(t('fCreated'), createdIn), field(t('fUpdated'), updatedIn), field(t('fStatus'), statusSel))),
+      h('div', { class: 'form-row c2' }, field(t('fVersion'), verInput), field(t('fSize'), sizeInput)),
+      h('div', { class: 'form-row c2' }, field(t('fMinSdk'), sdkInput), h('div', null)),
+      h('div', { class: 'form-row c2' }, field(t('fCreated'), createdIn), field(t('fUpdated'), updatedIn))),
     steps.el, msg,
     h('div', { style: 'display:flex;gap:.7rem;margin-top:1rem;flex-wrap:wrap' },
       saveBtn, h('button', { class: 'btn btn-ghost', onclick: () => go('#/apps') }, t('cancel'))));

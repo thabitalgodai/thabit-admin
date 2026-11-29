@@ -1,26 +1,45 @@
 /* Dashboard, reviews, content, admins, settings views. */
-import { h, icon, clear } from './core.js?v=20261130b';
-import { t } from './i18n.js?v=20261130b';
-import { field, input, textarea, select, notice, stars, biName } from './vlib.js?v=20261130b';
-import { dbGet, dbSet, dbUpdate, dbRemove } from './db.js?v=20261130b';
-import { getKeys, setKeys, SEED_URL, SITE_URL } from './config.js?v=20261130b';
-import { ghTest } from './uploads.js?v=20261130b';
+import { h, icon, clear } from './core.js?v=20261130c';
+import { t } from './i18n.js?v=20261130c';
+import { field, input, textarea, select, notice, stars, biName } from './vlib.js?v=20261130c';
+import { dbGet, dbSet, dbUpdate, dbRemove } from './db.js?v=20261130c';
+import { getKeys, setKeys, SEED_URL, SITE_URL } from './config.js?v=20261130c';
+import { ghTest } from './uploads.js?v=20261130c';
 
 export async function viewDash(view, go) {
   clear(view);
   view.append(h('h1', { class: 'view-title', text: t('dashTitle') }), h('p', { class: 'view-sub', text: t('dashSub') }));
-  const grid = h('div', { class: 'grid cols4' }, h('span', { class: 'spin' }));
+  const grid = h('div', { class: 'grid cols2m' }, h('span', { class: 'spin' }));
   view.append(grid);
-  const [apps, drafts, reviews, admins, seeded] = await Promise.all([
+  const [apps, drafts, reviews, replies, seeded] = await Promise.all([
     dbGet('apps').catch(() => null), dbGet('drafts/apps').catch(() => null),
-    dbGet('reviews').catch(() => null), dbGet('admins').catch(() => null), dbGet('meta/seeded').catch(() => null)]);
-  const nReviews = reviews ? Object.values(reviews).reduce((n, r) => n + Object.keys(r || {}).length, 0) : 0;
+    dbGet('reviews').catch(() => null), dbGet('admin_replies').catch(() => null), dbGet('meta/seeded').catch(() => null)]);
+  const count = (o) => o ? Object.values(o).reduce((n, r) => n + Object.keys(r || {}).length, 0) : 0;
   clear(grid).append(
-    stat(Object.keys(apps || {}).length, t('stApps')), stat(Object.keys(drafts || {}).length, t('stDrafts')),
-    stat(nReviews, t('stReviews')), stat(admins ? Object.keys(admins).length : '—', t('stAdmins')));
+    stat(Object.keys(apps || {}).length, t('stApps'), 'i-smartphone'),
+    stat(Object.keys(drafts || {}).length, t('stDrafts'), 'i-eye'),
+    stat(count(reviews), t('stReviews'), 'i-star'),
+    stat(count(replies), t('stReplies'), 'i-mail'));
   view.append(h('div', { style: 'margin-top:1rem' },
     notice(seeded === true ? 'ok' : 'warn', seeded === true ? t('seededYes') : t('seededNo') + ' — ' + t('goSeed'))));
-  function stat(v, l) { return h('div', { class: 'card stat' }, h('b', { text: String(v) }), h('span', { text: l })); }
+  const cards = [
+    ['#/apps', 'i-smartphone', 'navApps'],
+    ['#/reviews', 'i-sparkles', 'navReviews'],
+    ['#/content/site_settings', 'i-file-text', 'navContent'],
+    ['#/admins', 'i-shield-check', 'navAdmins'],
+    ['#/settings', 'i-wrench', 'navSettings'],
+  ];
+  view.append(h('h2', { class: 'dash-h', text: t('dashSections') }),
+    h('div', { class: 'dashnav' }, cards.map(([hash, ic, key]) =>
+      h('a', { class: 'dash-card', href: hash },
+        h('span', { class: 'dash-ic' }, icon(ic)),
+        h('span', { class: 'dash-lb', text: t(key) }),
+        h('span', { class: 'dash-ar' }, icon(document.dir === 'rtl' ? 'i-arrow-left' : 'i-arrow-right'))))));
+  function stat(v, l, ic) {
+    return h('div', { class: 'card stat-hero' },
+      h('span', { class: 'stat-ic' }, icon(ic)),
+      h('div', null, h('b', { text: String(v) }), h('span', { class: 'stat-lb', text: l })));
+  }
 }
 
 export async function viewReviews(view, go) {
