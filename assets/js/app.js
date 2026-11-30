@@ -1,13 +1,13 @@
 /* App entry: auth gate, shell, hash router. */
-import { h, icon, clear } from './core.js?v=20261130h';
-import { t, setLang, setTheme, curTheme, lang } from './i18n.js?v=20261130h';
-import { fb, signInGoogle, signOut, isAdmin, saveAdminUser, DEMO } from './db.js?v=20261130h';
-import { SITE_URL } from './config.js?v=20261130h';
-import { viewApps } from './view-apps.js?v=20261130h';
-import { viewAppForm } from './view-appform.js?v=20261130h';
-import { viewDash, viewReviews, viewContent } from './views-main.js?v=20261130h';
-import { viewAdmins, viewSettings } from './views-sys.js?v=20261130h';
-import { viewUsers, viewUserDetail, avatar } from './view-users.js?v=20261130h';
+import { h, icon, clear } from './core.js?v=20261130i';
+import { t, setLang, setTheme, curTheme, lang } from './i18n.js?v=20261130i';
+import { fb, signInGoogle, signOut, adminCheck, saveAdminUser, DEMO } from './db.js?v=20261130i';
+import { SITE_URL } from './config.js?v=20261130i';
+import { viewApps } from './view-apps.js?v=20261130i';
+import { viewAppForm } from './view-appform.js?v=20261130i';
+import { viewDash, viewReviews, viewContent } from './views-main.js?v=20261130i';
+import { viewAdmins, viewSettings } from './views-sys.js?v=20261130i';
+import { viewUsers, viewUserDetail, avatar } from './view-users.js?v=20261130i';
 
 const app = document.getElementById('app');
 let currentUser = null;
@@ -28,17 +28,22 @@ function renderLogin() {
         } }, icon('i-user'), t('loginGoogle')),
         h('div', { style: 'margin-top:1rem;display:flex;justify-content:center;gap:.5rem' }, langBtn(), themeBtn()))));
 }
-function renderDenied(user) {
+function renderDenied(user, chk) {
+  const why = { missing: ['لا يوجد admins/UID بهذا المعرّف في قاعدة البيانات', 'No admins/<UID> entry exists for this UID'], notbool: ['القيمة موجودة لكن ليست true (boolean)، تأكد أنها true بدون علامات اقتباس', 'The entry exists but is not boolean true (no quotes)'], rules: ['قواعد Firebase تمنع القراءة: انشر ملف القواعد الجديد (Publish)', 'Firebase rules block the read: publish the new rules file'], error: ['خطأ في الاتصال بقاعدة البيانات', 'Database connection error'] }[(chk && chk.code) || 'missing'];
   clear(app).append(
     h('div', { class: 'auth-wrap' },
       h('div', { class: 'card auth-card' },
         h('div', { class: 'auth-logo', style: 'background:var(--err-bg);color:var(--err)' }, icon('i-x')),
         h('h1', { text: t('deniedTitle') }),
         h('p', { text: t('deniedHint') }),
+        h('p', { class: 'muted', style: 'font-size:.85rem', text: (lang() === 'ar' ? 'السبب: ' : 'Reason: ') + (lang() === 'ar' ? why[0] : why[1]) }),
+        h('p', { class: 'muted', style: 'font-size:.85rem', text: (lang() === 'ar' ? 'الحساب: ' : 'Account: ') + (user.email || '') }),
+        h('p', { class: 'muted mono', style: 'font-size:.78rem;direction:ltr', text: 'admins/' + user.uid + ' = true' }),
         h('div', { class: 'row-actions', style: 'justify-content:center' },
           h('code', { class: 'mono', text: user.uid }),
           h('button', { class: 'btn btn-ghost btn-sm', onclick: (e) => { navigator.clipboard.writeText(user.uid); e.target.textContent = t('copied'); } }, icon('i-copy'), t('copy'))),
         h('div', { style: 'margin-top:1.2rem' },
+          h('button', { class: 'btn btn-primary', style: 'margin-inline-end:.5rem', onclick: () => location.reload() }, lang() === 'ar' ? 'إعادة المحاولة' : 'Retry'),
           h('button', { class: 'btn btn-ghost', onclick: () => signOut() }, t('signOut'))))));
 }
 function langBtn() {
@@ -136,8 +141,8 @@ function rerender() {
   try { await m.getRedirectResult(auth); } catch (e) {}
   m.onAuthStateChanged(auth, async (user) => {
     if (!user) { currentUser = null; renderLogin(); return; }
-    const ok = await isAdmin(user.uid);
+    const chk = await adminCheck(user.uid); const ok = chk.ok;
     if (ok) { currentUser = user; renderShell(user); saveAdminUser(user).catch(() => {}); }
-    else renderDenied(user);
+    else renderDenied(user, chk);
   });
 })();

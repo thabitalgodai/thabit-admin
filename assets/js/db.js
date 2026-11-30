@@ -1,5 +1,5 @@
 /* Firebase layer: auth + realtime database helpers. SDK is the same local bundle the site uses. */
-import { firebaseConfig, APP_CHECK_SITE_KEY } from './config.js?v=20261130h';
+import { firebaseConfig, APP_CHECK_SITE_KEY } from './config.js?v=20261130i';
 
 export const DEMO = new URLSearchParams(location.search).has('demo');
 const MOCK = {
@@ -88,8 +88,10 @@ export async function signInGoogle() {
   }
 }
 export async function signOut() { const { m, auth } = await fb(); await m.signOut(auth); }
-export async function isAdmin(uid) {
-  try { return (await dbGet('admins/' + uid)) === true; } catch (e) { return false; }
+export async function isAdmin(uid) { return (await adminCheck(uid)).ok; }
+export async function adminCheck(uid) {
+  try { const v = await dbGet('admins/' + uid); return { ok: v === true, value: v, code: v === null ? 'missing' : (v === true ? 'ok' : 'notbool') }; }
+  catch (e) { return { ok: false, value: null, code: /permission/i.test(String(e && (e.code || e.message))) ? 'rules' : 'error', msg: String(e && (e.code || e.message) || e) }; }
 }
 
 /* ---- users + ratings helpers ---- */

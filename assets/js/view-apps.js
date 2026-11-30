@@ -1,8 +1,8 @@
 /* Apps list: Play-style cards (same data as the public site). */
-import { h, icon, clear } from './core.js?v=20261130h';
-import { t, lang } from './i18n.js?v=20261130h';
-import { biName } from './vlib.js?v=20261130h';
-import { dbGet, dbRemove, allRatings } from './db.js?v=20261130h';
+import { h, icon, clear } from './core.js?v=20261130i';
+import { t, lang } from './i18n.js?v=20261130i';
+import { biName } from './vlib.js?v=20261130i';
+import { dbGet, dbRemove, allRatings } from './db.js?v=20261130i';
 
 export function ratingText(r) {
   return r && r.count ? '★ ' + r.avg.toFixed(1) + ' (' + r.count + ')' : t('noRating');
