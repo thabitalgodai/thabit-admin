@@ -1,10 +1,10 @@
 /* Admins + Settings views. */
-import { h, icon, clear } from './core.js?v=20261130i';
-import { t } from './i18n.js?v=20261130i';
-import { field, input, notice } from './vlib.js?v=20261130i';
-import { dbGet, dbSet, dbRemove } from './db.js?v=20261130i';
-import { getKeys, setKeys, SEED_URL, SITE_URL } from './config.js?v=20261130i';
-import { ghTest } from './uploads.js?v=20261130i';
+import { h, icon, clear } from './core.js?v=20261130j';
+import { t } from './i18n.js?v=20261130j';
+import { field, input, notice } from './vlib.js?v=20261130j';
+import { dbGet, dbSet, dbRemove } from './db.js?v=20261130j';
+import { getKeys, setKeys, SEED_URL, SITE_URL } from './config.js?v=20261130j';
+import { ghTest } from './uploads.js?v=20261130j';
 
 export async function viewAdmins(view, go, user) {
   clear(view);

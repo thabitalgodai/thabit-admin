@@ -1,5 +1,5 @@
 /* THABIT Admin service worker: offline shell + fast repeat loads. Same-origin GET only. */
-const CACHE = 'ta-admin-20261130i';
+const CACHE = 'ta-admin-20261130j';
 self.addEventListener('install', (e) => {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', 'index.html', 'manifest.webmanifest', 'assets/icons/icon-192.png'])));

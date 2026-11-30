@@ -1,13 +1,13 @@
 /* App entry: auth gate, shell, hash router. */
-import { h, icon, clear } from './core.js?v=20261130i';
-import { t, setLang, setTheme, curTheme, lang } from './i18n.js?v=20261130i';
-import { fb, signInGoogle, signOut, adminCheck, saveAdminUser, DEMO } from './db.js?v=20261130i';
-import { SITE_URL } from './config.js?v=20261130i';
-import { viewApps } from './view-apps.js?v=20261130i';
-import { viewAppForm } from './view-appform.js?v=20261130i';
-import { viewDash, viewReviews, viewContent } from './views-main.js?v=20261130i';
-import { viewAdmins, viewSettings } from './views-sys.js?v=20261130i';
-import { viewUsers, viewUserDetail, avatar } from './view-users.js?v=20261130i';
+import { h, icon, clear } from './core.js?v=20261130j';
+import { t, setLang, setTheme, curTheme, lang } from './i18n.js?v=20261130j';
+import { fb, signInGoogle, signOut, adminCheck, saveAdminUser, DEMO } from './db.js?v=20261130j';
+import { SITE_URL } from './config.js?v=20261130j';
+import { viewApps } from './view-apps.js?v=20261130j';
+import { viewAppForm } from './view-appform.js?v=20261130j';
+import { viewDash, viewReviews, viewContent } from './views-main.js?v=20261130j';
+import { viewAdmins, viewSettings } from './views-sys.js?v=20261130j';
+import { viewUsers, viewUserDetail, avatar } from './view-users.js?v=20261130j';
 
 const app = document.getElementById('app');
 let currentUser = null;
@@ -142,7 +142,16 @@ function rerender() {
   m.onAuthStateChanged(auth, async (user) => {
     if (!user) { currentUser = null; renderLogin(); return; }
     const chk = await adminCheck(user.uid); const ok = chk.ok;
-    if (ok) { currentUser = user; renderShell(user); saveAdminUser(user).catch(() => {}); }
+    if (ok) { currentUser = user; renderShell(user); saveAdminUser(user).catch((e) => {
+      const code = String((e && (e.code || e.message)) || e);
+      console.error('[admin] could not save users/users_admin/' + user.uid, e);
+      const ar = lang() === 'ar';
+      const msg = /permission/i.test(code)
+        ? (ar ? 'تعذّر حفظ حسابك في users/users_admin: قواعد Firebase المنشورة قديمة. الصق database.rules.json في Rules ثم اضغط Publish وحدّث الصفحة.' : 'Could not save your profile to users/users_admin: the published Firebase rules are outdated. Paste database.rules.json in Rules, press Publish, then reload.')
+        : (ar ? 'تعذّر حفظ حسابك في users/users_admin: ' : 'Could not save your profile to users/users_admin: ') + code;
+      const b = h('div', { class: 'note warn', style: 'position:fixed;inset-inline:.75rem;bottom:.75rem;z-index:300;box-shadow:var(--shadow-2)', onclick: () => b.remove() }, msg);
+      document.body.append(b);
+    }); }
     else renderDenied(user, chk);
   });
 })();
